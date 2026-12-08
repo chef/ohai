@@ -281,14 +281,13 @@ describe Ohai::System, "Linux virtualization detection order" do
       expect(virt[:systems]).to eq("docker" => "guest")
     end
 
-    # today's behavior; see #2061
-    it "reports an lxc host when only lxc-version exists" do
+    it "reports no lxc host when only lxc-version exists" do
       stub_cgroup(root_cgroup)
       allow(plugin).to receive(:which).with("lxc-version").and_return("/usr/bin/lxc-version")
       plugin.run
-      expect(virt[:system]).to eq("lxc")
-      expect(virt[:role]).to eq("host")
-      expect(virt[:systems]).to eq("lxc" => "host")
+      expect(virt[:system]).to be_nil
+      expect(virt[:role]).to be_nil
+      expect(virt[:systems]).to eq({})
     end
 
     it "keeps an already-set system and role but still records lxc host in systems" do

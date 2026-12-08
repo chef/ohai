@@ -28,9 +28,9 @@ describe Ohai::System, "Windows virtualization without WMI data" do
     allow(plugin).to receive(:collect_os).and_return(:windows)
   end
 
-  # today's behavior
-  it "raises NoMethodError when Win32_ComputerSystemProduct returns nothing" do
+  it "reports no guest when Win32_ComputerSystemProduct returns nothing" do
     allow(wmi).to receive(:first_of).with("Win32_ComputerSystemProduct").and_return(nil)
-    expect { plugin.run }.to raise_error(NoMethodError)
+    plugin.run
+    expect(plugin[:virtualization]).to eq("systems" => {})
   end
 end

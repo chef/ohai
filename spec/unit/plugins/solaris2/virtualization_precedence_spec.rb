@@ -91,13 +91,12 @@ describe Ohai::System, "Solaris virtualization detection order" do
     )
   end
 
-  # today's behavior; see #2018
-  it "reports a KVM guest's lone global zone as a zone host" do
+  it "keeps a KVM guest with a lone global zone as the primary system" do
     plugin[:dmi] = { system: { manufacturer: "QEMU", product: "Standard PC (Q35 + ICH9, 2009)", version: "pc-q35-7.2" } }
     zoneadm("0:global:running:/::solaris:shared:-:none:\n")
     plugin.run
-    expect(plugin[:virtualization][:system]).to eq("zone")
-    expect(plugin[:virtualization][:role]).to eq("host")
+    expect(plugin[:virtualization][:system]).to eq("kvm")
+    expect(plugin[:virtualization][:role]).to eq("guest")
     expect(plugin[:virtualization][:systems]).to eq("kvm" => "guest", "zone" => "host")
   end
 end

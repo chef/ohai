@@ -48,11 +48,10 @@ describe Ohai::System, "AIX virtualization uname -L parsing" do
     expect(plugin[:virtualization]).not_to have_key(:lpar_name)
   end
 
-  # today's behavior: the name keeps the trailing newline, so it isn't "NULL"
-  it "sets the LPAR attributes when uname -L prints 1 NULL with a newline" do
+  it "sets no LPAR attributes when uname -L prints 1 NULL with a newline" do
     uname_l("1 NULL\n")
     plugin.run
-    expect(plugin[:virtualization][:lpar_no]).to eq(1)
-    expect(plugin[:virtualization][:lpar_name]).to eq("NULL\n")
+    expect(plugin[:virtualization]).not_to have_key(:lpar_no)
+    expect(plugin[:virtualization]).not_to have_key(:lpar_name)
   end
 end

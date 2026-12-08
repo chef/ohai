@@ -44,12 +44,11 @@ describe Ohai::System, "Darwin virtualization detection order" do
   end
 
   describe "kern.hv_vmm_present" do
-    # today's behavior; see #2025
-    it "reports a VMware guest as qemu and keeps vmware guest in systems" do
+    it "reports a VMware guest as vmware" do
       plugin[:hardware][:boot_rom_version] = "VMW71.00V.6997262.B64.1710270607"
       hv_vmm_present(1)
       plugin.run
-      expect(plugin[:virtualization][:system]).to eq("qemu")
+      expect(plugin[:virtualization][:system]).to eq("vmware")
       expect(plugin[:virtualization][:role]).to eq("guest")
       expect(plugin[:virtualization][:systems]).to eq("vmware" => "guest")
     end
@@ -60,8 +59,7 @@ describe Ohai::System, "Darwin virtualization detection order" do
       plugin.run
       expect(plugin[:virtualization][:system]).to eq("apple")
       expect(plugin[:virtualization][:role]).to eq("guest")
-      # today's behavior; see #2025
-      expect(plugin[:virtualization][:systems]).to eq({})
+      expect(plugin[:virtualization][:systems]).to eq("apple" => "guest")
     end
 
     # the ioreg command changes in #2057

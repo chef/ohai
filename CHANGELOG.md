@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.71 -->
-## [v19.1.71](https://github.com/chef/ohai/tree/v19.1.71) (2026-12-08)
+<!-- latest_release 19.1.72 -->
+## [v19.1.72](https://github.com/chef/ohai/tree/v19.1.72) (2026-12-08)
 
 #### Merged Pull Requests
-- Pin the virtualization plugins&#39; detection logic with specs [#2081](https://github.com/chef/ohai/pull/2081) ([tas50](https://github.com/tas50))
+- Read the Linode metadata service [#1994](https://github.com/chef/ohai/pull/1994) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Read the Linode metadata service [#1994](https://github.com/chef/ohai/pull/1994) ([tas50](https://github.com/tas50)) <!-- 19.1.72 -->
 - Pin the virtualization plugins&#39; detection logic with specs [#2081](https://github.com/chef/ohai/pull/2081) ([tas50](https://github.com/tas50)) <!-- 19.1.71 -->
 - Strip the newline from uname -L on AIX [#2083](https://github.com/chef/ohai/pull/2083) ([tas50](https://github.com/tas50)) <!-- 19.1.70 -->
 - Add a Hetzner Cloud plugin [#1993](https://github.com/chef/ohai/pull/1993) ([tas50](https://github.com/tas50)) <!-- 19.1.69 -->

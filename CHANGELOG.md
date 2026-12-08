@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.75 -->
-## [v19.1.75](https://github.com/chef/ohai/tree/v19.1.75) (2026-12-08)
+<!-- latest_release 19.1.76 -->
+## [v19.1.76](https://github.com/chef/ohai/tree/v19.1.76) (2026-12-08)
 
 #### Merged Pull Requests
-- Set the hostname attributes on Linux without the hostname command [#2000](https://github.com/chef/ohai/pull/2000) ([tas50](https://github.com/tas50))
+- Detect the Windows Subsystem for Linux [#2078](https://github.com/chef/ohai/pull/2078) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Detect the Windows Subsystem for Linux [#2078](https://github.com/chef/ohai/pull/2078) ([tas50](https://github.com/tas50)) <!-- 19.1.76 -->
 - Set the hostname attributes on Linux without the hostname command [#2000](https://github.com/chef/ohai/pull/2000) ([tas50](https://github.com/tas50)) <!-- 19.1.75 -->
 - Read shard_seed DMI sources from sysfs when dmidecode is missing [#1998](https://github.com/chef/ohai/pull/1998) ([tas50](https://github.com/tas50)) <!-- 19.1.74 -->
 - Collect Arch packages when pacman prints the newer date format [#1999](https://github.com/chef/ohai/pull/1999) ([tas50](https://github.com/tas50)) <!-- 19.1.73 -->

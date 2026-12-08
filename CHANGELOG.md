@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.76 -->
-## [v19.1.76](https://github.com/chef/ohai/tree/v19.1.76) (2026-12-08)
+<!-- latest_release 19.1.77 -->
+## [v19.1.77](https://github.com/chef/ohai/tree/v19.1.77) (2026-12-08)
 
 #### Merged Pull Requests
-- Detect the Windows Subsystem for Linux [#2078](https://github.com/chef/ohai/pull/2078) ([tas50](https://github.com/tas50))
+- Expect no LPAR attributes for &quot;1 NULL\n&quot; from uname -L [#2084](https://github.com/chef/ohai/pull/2084) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Expect no LPAR attributes for &quot;1 NULL\n&quot; from uname -L [#2084](https://github.com/chef/ohai/pull/2084) ([tas50](https://github.com/tas50)) <!-- 19.1.77 -->
 - Detect the Windows Subsystem for Linux [#2078](https://github.com/chef/ohai/pull/2078) ([tas50](https://github.com/tas50)) <!-- 19.1.76 -->
 - Set the hostname attributes on Linux without the hostname command [#2000](https://github.com/chef/ohai/pull/2000) ([tas50](https://github.com/tas50)) <!-- 19.1.75 -->
 - Read shard_seed DMI sources from sysfs when dmidecode is missing [#1998](https://github.com/chef/ohai/pull/1998) ([tas50](https://github.com/tas50)) <!-- 19.1.74 -->

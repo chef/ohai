@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.73 -->
-## [v19.1.73](https://github.com/chef/ohai/tree/v19.1.73) (2026-12-08)
+<!-- latest_release 19.1.74 -->
+## [v19.1.74](https://github.com/chef/ohai/tree/v19.1.74) (2026-12-08)
 
 #### Merged Pull Requests
-- Collect Arch packages when pacman prints the newer date format [#1999](https://github.com/chef/ohai/pull/1999) ([tas50](https://github.com/tas50))
+- Read shard_seed DMI sources from sysfs when dmidecode is missing [#1998](https://github.com/chef/ohai/pull/1998) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Read shard_seed DMI sources from sysfs when dmidecode is missing [#1998](https://github.com/chef/ohai/pull/1998) ([tas50](https://github.com/tas50)) <!-- 19.1.74 -->
 - Collect Arch packages when pacman prints the newer date format [#1999](https://github.com/chef/ohai/pull/1999) ([tas50](https://github.com/tas50)) <!-- 19.1.73 -->
 - Read the Linode metadata service [#1994](https://github.com/chef/ohai/pull/1994) ([tas50](https://github.com/tas50)) <!-- 19.1.72 -->
 - Pin the virtualization plugins&#39; detection logic with specs [#2081](https://github.com/chef/ohai/pull/2081) ([tas50](https://github.com/tas50)) <!-- 19.1.71 -->

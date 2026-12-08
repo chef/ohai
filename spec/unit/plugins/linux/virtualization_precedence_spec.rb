@@ -120,9 +120,9 @@ describe Ohai::System, "Linux virtualization detection order" do
   end
 
   describe "the host checks" do
-    # today's behavior; see #2072
-    it "reports a KVM guest with the docker binary as kvm and keeps docker host in systems" do
+    it "reports a KVM guest running the docker daemon as kvm and keeps docker host in systems" do
       allow(plugin).to receive(:which).with("docker").and_return("/usr/bin/docker")
+      stub_file("/var/run/docker.sock")
       stub_file("/sys/devices/virtual/misc/kvm")
       stub_file("/proc/cpuinfo", guest_cpu_flags)
       plugin.run
@@ -132,9 +132,8 @@ describe Ohai::System, "Linux virtualization detection order" do
       expect(virt[:systems][:docker]).to eq("host")
     end
 
-    # today's behavior; see #2072
-    it "reports a host with the nova binary and /dev/kvm as a kvm host and keeps openstack host in systems" do
-      allow(plugin).to receive(:which).with("nova").and_return("/usr/bin/nova")
+    it "reports a host with nova-compute and /dev/kvm as a kvm host and keeps openstack host in systems" do
+      allow(plugin).to receive(:which).with("nova-compute").and_return("/usr/bin/nova-compute")
       stub_file("/sys/devices/virtual/misc/kvm")
       stub_file("/proc/cpuinfo", host_cpu_flags)
       plugin.run
@@ -144,9 +143,9 @@ describe Ohai::System, "Linux virtualization detection order" do
       expect(virt[:systems][:openstack]).to eq("host")
     end
 
-    # today's behavior; see #2072
-    it "reports podman host over docker host when both binaries exist" do
+    it "reports podman host over docker host when podman and the docker daemon both exist" do
       allow(plugin).to receive(:which).with("docker").and_return("/usr/bin/docker")
+      stub_file("/var/run/docker.sock")
       allow(plugin).to receive(:which).with("podman").and_return("/usr/bin/podman")
       plugin.run
       expect(virt[:system]).to eq("podman")

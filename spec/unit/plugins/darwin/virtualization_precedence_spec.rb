@@ -26,7 +26,7 @@ require "spec_helper"
 describe Ohai::System, "Darwin virtualization detection order" do
   let(:plugin) { get_plugin("darwin/virtualization") }
 
-  # the Parallels guest PCI device as ioreg -l lists it
+  # the Parallels guest PCI device as ioreg -l -r -c IOPCIDevice -d 1 lists it
   let(:ioreg_parallels) { "      | |   +-o pci1ab8,4000@3  <class IOPCIDevice, id 0x1000001d1, registered, matched, active, busy 0 (40 ms), retain 9>\n" }
 
   def hv_vmm_present(value)
@@ -64,10 +64,9 @@ describe Ohai::System, "Darwin virtualization detection order" do
       expect(plugin[:virtualization][:systems]).to eq({})
     end
 
-    # the ioreg command changes in #2057
     it "reports a Parallels guest as parallels" do
       allow(plugin).to receive(:which).with("ioreg").and_return("/usr/sbin/ioreg")
-      allow(plugin).to receive(:shell_out).with("ioreg -l").and_return(mock_shell_out(0, ioreg_parallels, ""))
+      allow(plugin).to receive(:shell_out).with("ioreg -l -r -c IOPCIDevice -d 1").and_return(mock_shell_out(0, ioreg_parallels, ""))
       hv_vmm_present(1)
       plugin.run
       expect(plugin[:virtualization][:system]).to eq("parallels")
@@ -100,7 +99,7 @@ describe Ohai::System, "Darwin virtualization detection order" do
     end
 
     it "runs ioreg only when the ioreg binary exists" do
-      expect(plugin).not_to receive(:shell_out).with("ioreg -l")
+      expect(plugin).not_to receive(:shell_out).with("ioreg -l -r -c IOPCIDevice -d 1")
       plugin.run
       expect(plugin[:virtualization]).to eq("systems" => {})
     end

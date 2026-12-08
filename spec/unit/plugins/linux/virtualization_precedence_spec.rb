@@ -154,25 +154,24 @@ describe Ohai::System, "Linux virtualization detection order" do
       expect(virt[:systems]).to eq("docker" => "host", "podman" => "host")
     end
 
-    # today's behavior; see #2070 and #2074
-    it "reports a kvm guest when /dev/kvm and the hypervisor flag are present under another hypervisor" do
+    # today's behavior for the kvm entry; see #2070
+    it "reports the lscpu hypervisor when /dev/kvm and the hypervisor flag are present under another hypervisor" do
       stub_file("/sys/devices/virtual/misc/kvm")
       stub_file("/proc/cpuinfo", guest_cpu_flags)
       plugin[:cpu] = { hypervisor_vendor: "VMware", virtualization_type: "full" }
       plugin.run
-      expect(virt[:system]).to eq("kvm")
+      expect(virt[:system]).to eq("vmware")
       expect(virt[:role]).to eq("guest")
-      expect(virt[:systems]).to eq("kvm" => "guest")
+      expect(virt[:systems]).to eq("kvm" => "guest", "vmware" => "guest")
     end
   end
 
   describe "the lscpu fallback" do
-    # today's behavior; see #2074
-    %w{VMware Microsoft}.each do |vendor|
-      it "reports nothing for a #{vendor} hypervisor with full virtualization" do
+    { "VMware" => "vmware", "Microsoft" => "hyperv" }.each do |vendor, system|
+      it "reports a #{system} guest for a #{vendor} hypervisor with full virtualization" do
         plugin[:cpu] = { hypervisor_vendor: vendor, virtualization_type: "full" }
         plugin.run
-        expect(virt).to eq("systems" => {})
+        expect(virt).to eq("system" => system, "role" => "guest", "systems" => { system => "guest" })
       end
     end
 

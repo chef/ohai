@@ -3117,8 +3117,24 @@
       "/usr/bin/git-shell"
     ],
     "packages_summary": {
-      "count": 0,
-      "sample": {}
+      "count": 226,
+      "sample": {
+        "bash": {
+          "version": "5.3.20-1",
+          "installdate": "1793534630",
+          "arch": "x86_64"
+        },
+        "glibc": {
+          "version": "2.44+r78+gfcfb867c58ab-1",
+          "installdate": "1795468970",
+          "arch": "x86_64"
+        },
+        "pacman": {
+          "version": "7.1.0.r9.g54d9411-4",
+          "installdate": "1795469026",
+          "arch": "x86_64"
+        }
+      }
     }
   }
 }

@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.68 -->
-## [v19.1.68](https://github.com/chef/ohai/tree/v19.1.68) (2026-12-08)
+<!-- latest_release 19.1.69 -->
+## [v19.1.69](https://github.com/chef/ohai/tree/v19.1.69) (2026-12-08)
 
 #### Merged Pull Requests
-- Detect Azure by its chassis asset tag and survive IMDS errors [#1991](https://github.com/chef/ohai/pull/1991) ([tas50](https://github.com/tas50))
+- Add a Hetzner Cloud plugin [#1993](https://github.com/chef/ohai/pull/1993) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Add a Hetzner Cloud plugin [#1993](https://github.com/chef/ohai/pull/1993) ([tas50](https://github.com/tas50)) <!-- 19.1.69 -->
 - Detect Azure by its chassis asset tag and survive IMDS errors [#1991](https://github.com/chef/ohai/pull/1991) ([tas50](https://github.com/tas50)) <!-- 19.1.68 -->
 - Keep routes whose source is any local address [#2036](https://github.com/chef/ohai/pull/2036) ([tas50](https://github.com/tas50)) <!-- 19.1.67 -->
 - Don&#39;t pick unusable IPv6 addresses for ip6address [#2035](https://github.com/chef/ohai/pull/2035) ([tas50](https://github.com/tas50)) <!-- 19.1.66 -->

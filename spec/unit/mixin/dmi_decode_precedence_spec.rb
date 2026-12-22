@@ -27,8 +27,7 @@ describe Ohai::Mixin::DmiDecode, "guest_from_dmi_data precedence" do
     expect(mixin.guest_from_dmi_data("OpenStack Foundation", "KVM", "15.1.5")).to eq("openstack")
   end
 
-  # today's behavior; see #1997 and #2010
-  it "raises NoMethodError for a Microsoft manufacturer with no product" do
-    expect { mixin.guest_from_dmi_data("Microsoft Corporation", nil, nil) }.to raise_error(NoMethodError)
+  it "returns nil for a Microsoft manufacturer with no product" do
+    expect(mixin.guest_from_dmi_data("Microsoft Corporation", nil, nil)).to be_nil
   end
 end

@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.77 -->
-## [v19.1.77](https://github.com/chef/ohai/tree/v19.1.77) (2026-12-08)
+<!-- latest_release 19.1.78 -->
+## [v19.1.78](https://github.com/chef/ohai/tree/v19.1.78) (2026-12-22)
 
 #### Merged Pull Requests
-- Expect no LPAR attributes for &quot;1 NULL\n&quot; from uname -L [#2084](https://github.com/chef/ohai/pull/2084) ([tas50](https://github.com/tas50))
+- Reuse sw_vers, uname and hostname data on macOS [#2058](https://github.com/chef/ohai/pull/2058) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Reuse sw_vers, uname and hostname data on macOS [#2058](https://github.com/chef/ohai/pull/2058) ([tas50](https://github.com/tas50)) <!-- 19.1.78 -->
 - Expect no LPAR attributes for &quot;1 NULL\n&quot; from uname -L [#2084](https://github.com/chef/ohai/pull/2084) ([tas50](https://github.com/tas50)) <!-- 19.1.77 -->
 - Detect the Windows Subsystem for Linux [#2078](https://github.com/chef/ohai/pull/2078) ([tas50](https://github.com/tas50)) <!-- 19.1.76 -->
 - Set the hostname attributes on Linux without the hostname command [#2000](https://github.com/chef/ohai/pull/2000) ([tas50](https://github.com/tas50)) <!-- 19.1.75 -->

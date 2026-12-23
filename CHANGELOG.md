@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.79 -->
-## [v19.1.79](https://github.com/chef/ohai/tree/v19.1.79) (2026-12-22)
+<!-- latest_release 19.1.80 -->
+## [v19.1.80](https://github.com/chef/ohai/tree/v19.1.80) (2026-12-23)
 
 #### Merged Pull Requests
-- Detect Apple Virtualization guests, and read DMI from sysfs too [#1997](https://github.com/chef/ohai/pull/1997) ([tas50](https://github.com/tas50))
+- Don&#39;t fail Windows virtualization detection without a WMI instance [#2082](https://github.com/chef/ohai/pull/2082) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Don&#39;t fail Windows virtualization detection without a WMI instance [#2082](https://github.com/chef/ohai/pull/2082) ([tas50](https://github.com/tas50)) <!-- 19.1.80 -->
 - Detect Apple Virtualization guests, and read DMI from sysfs too [#1997](https://github.com/chef/ohai/pull/1997) ([tas50](https://github.com/tas50)) <!-- 19.1.79 -->
 - Reuse sw_vers, uname and hostname data on macOS [#2058](https://github.com/chef/ohai/pull/2058) ([tas50](https://github.com/tas50)) <!-- 19.1.78 -->
 - Expect no LPAR attributes for &quot;1 NULL\n&quot; from uname -L [#2084](https://github.com/chef/ohai/pull/2084) ([tas50](https://github.com/tas50)) <!-- 19.1.77 -->

@@ -154,15 +154,15 @@ describe Ohai::System, "Linux virtualization detection order" do
       expect(virt[:systems]).to eq("docker" => "host", "podman" => "host")
     end
 
-    # today's behavior; see #2070 and #2074
-    it "reports a kvm guest when /dev/kvm and the hypervisor flag are present under another hypervisor" do
+    # the VMware guest itself is not reported yet; see #2074
+    it "reports a kvm host when /dev/kvm and the hypervisor flag are present under another hypervisor" do
       stub_file("/sys/devices/virtual/misc/kvm")
       stub_file("/proc/cpuinfo", guest_cpu_flags)
       plugin[:cpu] = { hypervisor_vendor: "VMware", virtualization_type: "full" }
       plugin.run
       expect(virt[:system]).to eq("kvm")
-      expect(virt[:role]).to eq("guest")
-      expect(virt[:systems]).to eq("kvm" => "guest")
+      expect(virt[:role]).to eq("host")
+      expect(virt[:systems]).to eq("kvm" => "host")
     end
   end
 

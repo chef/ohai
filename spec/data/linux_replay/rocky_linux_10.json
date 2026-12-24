@@ -2936,7 +2936,11 @@
       }
     },
     "virtualization": {
-      "systems": {}
+      "role": "guest",
+      "system": "apple",
+      "systems": {
+        "apple": "guest"
+      }
     },
     "init_package": "systemd",
     "shells": [

@@ -2874,11 +2874,12 @@
       }
     },
     "virtualization": {
+      "role": "guest",
+      "system": "apple",
       "systems": {
+        "apple": "guest",
         "podman": "host"
-      },
-      "system": "podman",
-      "role": "host"
+      }
     },
     "init_package": "systemd",
     "shells": [

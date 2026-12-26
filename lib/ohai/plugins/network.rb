@@ -25,8 +25,33 @@ Ohai.plugin(:NetworkAddresses) do
 
   depends "network/interfaces"
 
+  # iproute2 tags which mean an address was not statically configured.
+  # NetworkManager does SLAAC in userspace, so its addresses are only "dynamic"
+  AUTOCONF_TAGS ||= %w{dynamic mngtmpaddr stable-privacy temporary}.freeze
+
+  # is this address in fc00::/7?
+  def unique_local?(ip)
+    ip.ipv6? && ip.to_i >> 121 == 0xfc >> 1
+  end
+
+  # is the host part of this address the modified EUI-64 (RFC 4291, appendix A)
+  # of one of these MACs? Such an address is a SLAAC address, even if something
+  # has since configured it statically and so the kernel doesn't tag it.
+  def eui64_address?(ip, macs)
+    return false unless ip.ipv6?
+
+    host_part = ip.to_i & 0xffff_ffff_ffff_ffff
+    macs.any? do |mac|
+      octets = mac.split(":").map(&:hex)
+      next unless octets.length == 6
+
+      octets[0] ^= 0x02
+      host_part == octets.insert(3, 0xff, 0xfe).inject(0) { |acc, octet| (acc << 8) | octet }
+    end
+  end
+
   # from interface data create array of hashes with ipaddress, scope, and iface
-  # sorted by scope, prefixlen and then ipaddress where longest prefixes first
+  # sorted by scope, with the addresses we'd most like to use first
   def sorted_ips(family = "inet")
     raise "bad family #{family}" unless %w{inet inet6}.include? family
 
@@ -38,6 +63,8 @@ Ohai.plugin(:NetworkAddresses) do
     Mash[network["interfaces"]].each do |iface, iface_v|
       next if iface_v.nil? || !iface_v.key?("addresses")
 
+      macs = iface_v["addresses"].select { |_, v| v && v["family"] == "lladdr" }.keys
+
       iface_v["addresses"].each do |addr, addr_v|
         next if addr_v.nil? || (!addr_v.key? "family") || addr_v["family"] != family
 
@@ -46,20 +73,29 @@ Ohai.plugin(:NetworkAddresses) do
         tags = addr_v["tags"] || []
         next if tags.include?("dadfailed") || tags.include?("tentative")
 
+        ip = addr_v["prefixlen"] ? IPAddress("#{addr}/#{addr_v["prefixlen"]}") : IPAddress("#{addr}/#{addr_v["netmask"]}")
+
         ipaddresses << {
-          ipaddress: addr_v["prefixlen"] ? IPAddress("#{addr}/#{addr_v["prefixlen"]}") : IPAddress("#{addr}/#{addr_v["netmask"]}"),
+          ipaddress: ip,
           scope: addr_v["scope"].nil? ? nil : addr_v["scope"].downcase,
           deprecated: tags.include?("deprecated"),
+          unique_local: unique_local?(ip),
+          autoconf: tags.intersect?(AUTOCONF_TAGS) || eui64_address?(ip, macs),
           iface: iface,
         }
       end
     end
 
-    # sort ip addresses by scope, deprecated last, by prefixlen and then by ip address
+    # sort ip addresses by scope, deprecated last, static before autoconfigured,
+    # by prefixlen and then by ip address
+    # unique local goes before static, or a static ULA would beat a SLAAC address
+    # that's globally reachable
     # 128 - prefixlen: longest prefixes first
     ipaddresses.sort_by do |v|
       [ ( scope_prio.index(v[:scope]) || 999999 ),
         v[:deprecated] ? 1 : 0,
+        v[:unique_local] ? 1 : 0,
+        v[:autoconf] ? 1 : 0,
         128 - v[:ipaddress].prefix.to_i,
         v[:ipaddress].to_i,
       ]

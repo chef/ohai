@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.86 -->
-## [v19.1.86](https://github.com/chef/ohai/tree/v19.1.86) (2026-12-29)
+<!-- latest_release 19.1.87 -->
+## [v19.1.87](https://github.com/chef/ohai/tree/v19.1.87) (2026-12-29)
 
 #### Merged Pull Requests
-- Report hybrid CPU core types on macOS and Linux [#2007](https://github.com/chef/ohai/pull/2007) ([tas50](https://github.com/tas50))
+- Collect PowerShell 7 on macOS and Linux [#2006](https://github.com/chef/ohai/pull/2006) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Collect PowerShell 7 on macOS and Linux [#2006](https://github.com/chef/ohai/pull/2006) ([tas50](https://github.com/tas50)) <!-- 19.1.87 -->
 - Report hybrid CPU core types on macOS and Linux [#2007](https://github.com/chef/ohai/pull/2007) ([tas50](https://github.com/tas50)) <!-- 19.1.86 -->
 - Report bridge and bond ports&#39; link state, not their port state [#2003](https://github.com/chef/ohai/pull/2003) ([tas50](https://github.com/tas50)) <!-- 19.1.85 -->
 - Prefer static IPv6 addresses over SLAAC ones for ip6address [#2085](https://github.com/chef/ohai/pull/2085) ([jaymzh](https://github.com/jaymzh)) <!-- 19.1.84 -->

@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.87 -->
-## [v19.1.87](https://github.com/chef/ohai/tree/v19.1.87) (2026-12-29)
+<!-- latest_release 19.1.88 -->
+## [v19.1.88](https://github.com/chef/ohai/tree/v19.1.88) (2026-12-29)
 
 #### Merged Pull Requests
-- Collect PowerShell 7 on macOS and Linux [#2006](https://github.com/chef/ohai/pull/2006) ([tas50](https://github.com/tas50))
+- Keep the machine&#39;s own case in fqdn [#2008](https://github.com/chef/ohai/pull/2008) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Keep the machine&#39;s own case in fqdn [#2008](https://github.com/chef/ohai/pull/2008) ([tas50](https://github.com/tas50)) <!-- 19.1.88 -->
 - Collect PowerShell 7 on macOS and Linux [#2006](https://github.com/chef/ohai/pull/2006) ([tas50](https://github.com/tas50)) <!-- 19.1.87 -->
 - Report hybrid CPU core types on macOS and Linux [#2007](https://github.com/chef/ohai/pull/2007) ([tas50](https://github.com/tas50)) <!-- 19.1.86 -->
 - Report bridge and bond ports&#39; link state, not their port state [#2003](https://github.com/chef/ohai/pull/2003) ([tas50](https://github.com/tas50)) <!-- 19.1.85 -->

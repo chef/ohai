@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.84 -->
-## [v19.1.84](https://github.com/chef/ohai/tree/v19.1.84) (2026-12-28)
+<!-- latest_release 19.1.85 -->
+## [v19.1.85](https://github.com/chef/ohai/tree/v19.1.85) (2026-12-29)
 
 #### Merged Pull Requests
-- Prefer static IPv6 addresses over SLAAC ones for ip6address [#2085](https://github.com/chef/ohai/pull/2085) ([jaymzh](https://github.com/jaymzh))
+- Report bridge and bond ports&#39; link state, not their port state [#2003](https://github.com/chef/ohai/pull/2003) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Report bridge and bond ports&#39; link state, not their port state [#2003](https://github.com/chef/ohai/pull/2003) ([tas50](https://github.com/tas50)) <!-- 19.1.85 -->
 - Prefer static IPv6 addresses over SLAAC ones for ip6address [#2085](https://github.com/chef/ohai/pull/2085) ([jaymzh](https://github.com/jaymzh)) <!-- 19.1.84 -->
 - Count CPUs from lscpu&#39;s topology so hybrid CPUs aren&#39;t overcounted [#2001](https://github.com/chef/ohai/pull/2001) ([tas50](https://github.com/tas50)) <!-- 19.1.83 -->
 - Support Alibaba Cloud metadata in security hardening mode [#1995](https://github.com/chef/ohai/pull/1995) ([tas50](https://github.com/tas50)) <!-- 19.1.82 -->

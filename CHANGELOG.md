@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.96 -->
-## [v19.1.96](https://github.com/chef/ohai/tree/v19.1.96) (2026-12-30)
+<!-- latest_release 19.1.97 -->
+## [v19.1.97](https://github.com/chef/ohai/tree/v19.1.97) (2026-12-30)
 
 #### Merged Pull Requests
-- Detect Xen domains from /sys/hypervisor [#2076](https://github.com/chef/ohai/pull/2076) ([tas50](https://github.com/tas50))
+- Don&#39;t let kern.hv_vmm_present override the detected macOS guest [#2025](https://github.com/chef/ohai/pull/2025) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Don&#39;t let kern.hv_vmm_present override the detected macOS guest [#2025](https://github.com/chef/ohai/pull/2025) ([tas50](https://github.com/tas50)) <!-- 19.1.97 -->
 - Detect Xen domains from /sys/hypervisor [#2076](https://github.com/chef/ohai/pull/2076) ([tas50](https://github.com/tas50)) <!-- 19.1.96 -->
 - Unquote single-quoted os-release values [#2048](https://github.com/chef/ohai/pull/2048) ([tas50](https://github.com/tas50)) <!-- 19.1.95 -->
 - Remap Clear Linux&#39;s os-release ID to clearlinux [#2049](https://github.com/chef/ohai/pull/2049) ([tas50](https://github.com/tas50)) <!-- 19.1.94 -->

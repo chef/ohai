@@ -78,6 +78,22 @@ module LinuxReplay
     def basename_command(cmd)
       cmd.sub(%r{\A/\S*/(\S+)}, '\1')
     end
+
+    # the directories a Linux system searches for programs. The machine
+    # running the specs has its own PATH (C:\... on Windows), so which() is
+    # answered from the recorded files in these directories instead.
+    SEARCH_PATH = %w{/usr/local/sbin /usr/local/bin /usr/sbin /usr/bin /sbin /bin}.freeze
+
+    def which(cmds, extra_path)
+      cmds.each do |cmd|
+        (SEARCH_PATH + Array(extra_path)).each do |dir|
+          path = ::File.join(dir, cmd)
+          entry = file(path)
+          return path if entry && entry["exist"] && entry["type"] != "directory"
+        end
+      end
+      false
+    end
   end
 
   module FileMethods
@@ -185,6 +201,9 @@ module LinuxReplay
     uname = fixture["inputs"]["uname"].transform_keys(&:to_sym)
     allow(Etc).to receive(:uname).and_return(uname)
     allow_any_instance_of(Ohai::DSL::Plugin).to receive(:collect_os).and_return("linux")
+    allow_any_instance_of(Ohai::DSL::Plugin).to receive(:which) do |_plugin, *cmds, extra_path: nil, **_opts|
+      LinuxReplay.which(cmds, extra_path)
+    end
     # shell_out! too: Ohai's dir_glob lists directories with "ls -d"
     %i{shell_out shell_out!}.each do |method|
       allow_any_instance_of(Ohai::DSL::Plugin).to receive(method) do |_plugin, cmd, **_opts|

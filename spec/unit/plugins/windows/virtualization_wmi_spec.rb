@@ -30,6 +30,7 @@ describe Ohai::System, "Windows virtualization without WMI data" do
 
   it "reports no guest when Win32_ComputerSystemProduct returns nothing" do
     allow(wmi).to receive(:first_of).with("Win32_ComputerSystemProduct").and_return(nil)
+    allow(wmi).to receive(:first_of).with("Win32_ComputerSystem").and_return(nil)
     plugin.run
     expect(plugin[:virtualization]).to eq("systems" => {})
   end

@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.99 -->
-## [v19.1.99](https://github.com/chef/ohai/tree/v19.1.99) (2026-12-30)
+<!-- latest_release 19.1.100 -->
+## [v19.1.100](https://github.com/chef/ohai/tree/v19.1.100) (2026-12-30)
 
 #### Merged Pull Requests
-- Stop checking for a 32-bit kernel on macOS [#2060](https://github.com/chef/ohai/pull/2060) ([tas50](https://github.com/tas50))
+- Remove the unreachable Cisco branch from legacy Linux platform detection [#2059](https://github.com/chef/ohai/pull/2059) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Remove the unreachable Cisco branch from legacy Linux platform detection [#2059](https://github.com/chef/ohai/pull/2059) ([tas50](https://github.com/tas50)) <!-- 19.1.100 -->
 - Stop checking for a 32-bit kernel on macOS [#2060](https://github.com/chef/ohai/pull/2060) ([tas50](https://github.com/tas50)) <!-- 19.1.99 -->
 - Fix Linux network data on routers and FRR hosts [#2028](https://github.com/chef/ohai/pull/2028) ([tas50](https://github.com/tas50)) <!-- 19.1.98 -->
 - Don&#39;t let kern.hv_vmm_present override the detected macOS guest [#2025](https://github.com/chef/ohai/pull/2025) ([tas50](https://github.com/tas50)) <!-- 19.1.97 -->

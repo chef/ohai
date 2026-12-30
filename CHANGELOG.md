@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.94 -->
-## [v19.1.94](https://github.com/chef/ohai/tree/v19.1.94) (2026-12-30)
+<!-- latest_release 19.1.95 -->
+## [v19.1.95](https://github.com/chef/ohai/tree/v19.1.95) (2026-12-30)
 
 #### Merged Pull Requests
-- Remap Clear Linux&#39;s os-release ID to clearlinux [#2049](https://github.com/chef/ohai/pull/2049) ([tas50](https://github.com/tas50))
+- Unquote single-quoted os-release values [#2048](https://github.com/chef/ohai/pull/2048) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Unquote single-quoted os-release values [#2048](https://github.com/chef/ohai/pull/2048) ([tas50](https://github.com/tas50)) <!-- 19.1.95 -->
 - Remap Clear Linux&#39;s os-release ID to clearlinux [#2049](https://github.com/chef/ohai/pull/2049) ([tas50](https://github.com/tas50)) <!-- 19.1.94 -->
 - Don&#39;t crash on a Hyper-V KVP pool without a HostName record [#2073](https://github.com/chef/ohai/pull/2073) ([tas50](https://github.com/tas50)) <!-- 19.1.93 -->
 - Map SUSE Linux Micro to the suse platform family [#2045](https://github.com/chef/ohai/pull/2045) ([tas50](https://github.com/tas50)) <!-- 19.1.92 -->

@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.105 -->
-## [v19.1.105](https://github.com/chef/ohai/tree/v19.1.105) (2026-12-30)
+<!-- latest_release 19.1.106 -->
+## [v19.1.106](https://github.com/chef/ohai/tree/v19.1.106) (2026-12-30)
 
 #### Merged Pull Requests
-- Include macOS kexts with letters in their version [#2022](https://github.com/chef/ohai/pull/2022) ([tas50](https://github.com/tas50))
+- Don&#39;t abort Linux container detection when /proc/1/environ is unreadable [#2069](https://github.com/chef/ohai/pull/2069) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Don&#39;t abort Linux container detection when /proc/1/environ is unreadable [#2069](https://github.com/chef/ohai/pull/2069) ([tas50](https://github.com/tas50)) <!-- 19.1.106 -->
 - Include macOS kexts with letters in their version [#2022](https://github.com/chef/ohai/pull/2022) ([tas50](https://github.com/tas50)) <!-- 19.1.105 -->
 - Keep the first entry of a group that getgrent lists twice [#2024](https://github.com/chef/ohai/pull/2024) ([tas50](https://github.com/tas50)) <!-- 19.1.104 -->
 - Drop the colon from Solaris DMI fields that have no value [#2014](https://github.com/chef/ohai/pull/2014) ([tas50](https://github.com/tas50)) <!-- 19.1.103 -->

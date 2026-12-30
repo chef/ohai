@@ -2610,7 +2610,9 @@
       "battery": {}
     },
     "virtualization": {
-      "systems": {},
+      "systems": {
+        "apple": "guest"
+      },
       "system": "apple",
       "role": "guest"
     },

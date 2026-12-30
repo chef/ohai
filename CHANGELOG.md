@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.102 -->
-## [v19.1.102](https://github.com/chef/ohai/tree/v19.1.102) (2026-12-30)
+<!-- latest_release 19.1.103 -->
+## [v19.1.103](https://github.com/chef/ohai/tree/v19.1.103) (2026-12-30)
 
 #### Merged Pull Requests
-- Combine the per-family ifconfig stanzas on Solaris [#2013](https://github.com/chef/ohai/pull/2013) ([tas50](https://github.com/tas50))
+- Drop the colon from Solaris DMI fields that have no value [#2014](https://github.com/chef/ohai/pull/2014) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Drop the colon from Solaris DMI fields that have no value [#2014](https://github.com/chef/ohai/pull/2014) ([tas50](https://github.com/tas50)) <!-- 19.1.103 -->
 - Combine the per-family ifconfig stanzas on Solaris [#2013](https://github.com/chef/ohai/pull/2013) ([tas50](https://github.com/tas50)) <!-- 19.1.102 -->
 - Report the battery on Apple Silicon Macs [#2052](https://github.com/chef/ohai/pull/2052) ([tas50](https://github.com/tas50)) <!-- 19.1.101 -->
 - Remove the unreachable Cisco branch from legacy Linux platform detection [#2059](https://github.com/chef/ohai/pull/2059) ([tas50](https://github.com/tas50)) <!-- 19.1.100 -->

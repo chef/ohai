@@ -226,6 +226,12 @@
           "index": "18",
           "refcount": "9"
         },
+        "com.apple.kext.AppleMatch": {
+          "version": "1.0.0d1",
+          "size": 12155,
+          "index": "19",
+          "refcount": "2"
+        },
         "com.apple.iokit.IOStorageFamily": {
           "version": "2.1",
           "size": 232310,
@@ -314,6 +320,12 @@
           "version": "1.0.0",
           "size": 121404,
           "index": "34",
+          "refcount": "1"
+        },
+        "com.apple.driver.mDNSOffloadUserClient": {
+          "version": "1.0.1b8",
+          "size": 26046,
+          "index": "35",
           "refcount": "1"
         },
         "com.apple.iokit.IOSkywalkFamily": {
@@ -520,6 +532,12 @@
           "index": "69",
           "refcount": "0"
         },
+        "com.apple.driver.AppleM68Buttons": {
+          "version": "1.0.0d1",
+          "size": 160928,
+          "index": "70",
+          "refcount": "0"
+        },
         "com.apple.driver.AppleS8000AES": {
           "version": "1",
           "size": 29372,
@@ -620,6 +638,12 @@
           "version": "15.0.0",
           "size": 211294,
           "index": "87",
+          "refcount": "0"
+        },
+        "com.apple.AppleFSCompression.AppleFSCompressionTypeDataless": {
+          "version": "1.0.0d1",
+          "size": 11592,
+          "index": "88",
           "refcount": "0"
         },
         "com.apple.AppleFSCompression.AppleFSCompressionTypeZlib": {

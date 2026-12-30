@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.92 -->
-## [v19.1.92](https://github.com/chef/ohai/tree/v19.1.92) (2026-12-30)
+<!-- latest_release 19.1.93 -->
+## [v19.1.93](https://github.com/chef/ohai/tree/v19.1.93) (2026-12-30)
 
 #### Merged Pull Requests
-- Map SUSE Linux Micro to the suse platform family [#2045](https://github.com/chef/ohai/pull/2045) ([tas50](https://github.com/tas50))
+- Don&#39;t crash on a Hyper-V KVP pool without a HostName record [#2073](https://github.com/chef/ohai/pull/2073) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Don&#39;t crash on a Hyper-V KVP pool without a HostName record [#2073](https://github.com/chef/ohai/pull/2073) ([tas50](https://github.com/tas50)) <!-- 19.1.93 -->
 - Map SUSE Linux Micro to the suse platform family [#2045](https://github.com/chef/ohai/pull/2045) ([tas50](https://github.com/tas50)) <!-- 19.1.92 -->
 - Stop probing for /.dockerinit and lxc-version on Linux [#2061](https://github.com/chef/ohai/pull/2061) ([tas50](https://github.com/tas50)) <!-- 19.1.91 -->
 - Log plugin exceptions as warnings [#2040](https://github.com/chef/ohai/pull/2040) ([tas50](https://github.com/tas50)) <!-- 19.1.90 -->

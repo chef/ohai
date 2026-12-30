@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.91 -->
-## [v19.1.91](https://github.com/chef/ohai/tree/v19.1.91) (2026-12-30)
+<!-- latest_release 19.1.92 -->
+## [v19.1.92](https://github.com/chef/ohai/tree/v19.1.92) (2026-12-30)
 
 #### Merged Pull Requests
-- Stop probing for /.dockerinit and lxc-version on Linux [#2061](https://github.com/chef/ohai/pull/2061) ([tas50](https://github.com/tas50))
+- Map SUSE Linux Micro to the suse platform family [#2045](https://github.com/chef/ohai/pull/2045) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Map SUSE Linux Micro to the suse platform family [#2045](https://github.com/chef/ohai/pull/2045) ([tas50](https://github.com/tas50)) <!-- 19.1.92 -->
 - Stop probing for /.dockerinit and lxc-version on Linux [#2061](https://github.com/chef/ohai/pull/2061) ([tas50](https://github.com/tas50)) <!-- 19.1.91 -->
 - Log plugin exceptions as warnings [#2040](https://github.com/chef/ohai/pull/2040) ([tas50](https://github.com/tas50)) <!-- 19.1.90 -->
 - Detect Hyper-V hosts on Windows [#2065](https://github.com/chef/ohai/pull/2065) ([tas50](https://github.com/tas50)) <!-- 19.1.89 -->

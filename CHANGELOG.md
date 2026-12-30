@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.108 -->
-## [v19.1.108](https://github.com/chef/ohai/tree/v19.1.108) (2026-12-30)
+<!-- latest_release 19.1.109 -->
+## [v19.1.109](https://github.com/chef/ohai/tree/v19.1.109) (2026-12-30)
 
 #### Merged Pull Requests
-- Detect VMs from the device tree on arm64, ppc64le and riscv64 [#2079](https://github.com/chef/ohai/pull/2079) ([tas50](https://github.com/tas50))
+- Pass the DMI product name to the BSD virtualization check [#2066](https://github.com/chef/ohai/pull/2066) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Pass the DMI product name to the BSD virtualization check [#2066](https://github.com/chef/ohai/pull/2066) ([tas50](https://github.com/tas50)) <!-- 19.1.109 -->
 - Detect VMs from the device tree on arm64, ppc64le and riscv64 [#2079](https://github.com/chef/ohai/pull/2079) ([tas50](https://github.com/tas50)) <!-- 19.1.108 -->
 - Report nested KVM in a non-KVM guest as a KVM host [#2070](https://github.com/chef/ohai/pull/2070) ([tas50](https://github.com/tas50)) <!-- 19.1.107 -->
 - Don&#39;t abort Linux container detection when /proc/1/environ is unreadable [#2069](https://github.com/chef/ohai/pull/2069) ([tas50](https://github.com/tas50)) <!-- 19.1.106 -->

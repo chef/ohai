@@ -71,6 +71,42 @@ Ohai.plugin(:Network) do
     "Global"
   end
 
+  # macOS 27 shows this address in place of every interface's MAC to processes
+  # it doesn't trust with network identifiers
+  REDACTED_MAC ||= "02:00:00:00:00:00"
+
+  # @return [Hash] the MAC address of each hardware port, keyed by BSD device
+  #   name. networksetup is not subject to the redaction, except for devices
+  #   that have no hardware address of their own (Thunderbolt Bridge).
+  def hardware_port_macs
+    device = nil
+    shell_out("networksetup -listallhardwareports").stdout.lines.each_with_object({}) do |line, macs|
+      case line
+      when /^Device: (\S+)/
+        device = $1
+      when /^Ethernet Address: ((?:[0-9a-f]{2}:){5}[0-9a-f]{2})\s*$/i
+        macs[device] = $1.downcase unless device.nil? || $1 == REDACTED_MAC
+        device = nil
+      end
+    end
+  rescue Ohai::Exceptions::Exec
+    logger.trace("Plugin Network: could not run networksetup to read the redacted MAC addresses")
+    {}
+  end
+
+  # Swap the placeholder for the interface's real MAC, or drop it when that
+  # isn't known: the same address on every interface identifies nothing.
+  def replace_redacted_macs(ifaces)
+    redacted = ifaces.select { |_, data| data[:addresses].key?(REDACTED_MAC) }
+    return if redacted.empty?
+
+    macs = hardware_port_macs
+    redacted.each do |name, data|
+      lladdr = data[:addresses].delete(REDACTED_MAC)
+      data[:addresses][macs[name]] = lladdr if macs[name]
+    end
+  end
+
   def excluded_setting?(setting)
     setting.match("_sw_cksum")
   end
@@ -163,6 +199,8 @@ Ohai.plugin(:Network) do
         iface[cint][:media][:supported] = parse_media($1)
       end
     end
+
+    replace_redacted_macs(iface)
 
     so = shell_out("arp -an")
     so.stdout.lines do |line|

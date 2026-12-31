@@ -1,0 +1,39 @@
+$ ifconfig -a
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.0.2.23  netmask 255.255.255.0  broadcast 192.0.2.255
+        inet6 fe80::5054:ff:feaa:9  prefixlen 64  scopeid 0x20<link>
+        ether 52:54:00:aa:00:09  txqueuelen 1000  (Ethernet)
+        RX packets 6  bytes 516 (516.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 6  bytes 516 (516.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+eth0:1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 203.0.113.23  netmask 255.255.255.255  broadcast 0.0.0.0
+        ether 52:54:00:aa:00:09  txqueuelen 1000  (Ethernet)
+
+eth1: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 198.51.100.23  netmask 255.255.255.0  broadcast 198.51.100.255
+        inet6 fe80::5054:ff:feaa:a  prefixlen 64  scopeid 0x20<link>
+        ether 52:54:00:aa:00:0a  txqueuelen 1000  (Ethernet)
+        RX packets 6  bytes 516 (516.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 7  bytes 586 (586.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 0  bytes 0 (0.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 0  bytes 0 (0.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+$ route -n
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         192.0.2.1       0.0.0.0         UG    0      0        0 eth0
+192.0.2.0       0.0.0.0         255.255.255.0   U     0      0        0 eth0
+198.51.100.0    0.0.0.0         255.255.255.0   U     0      0        0 eth1
+$ arp -an

@@ -645,6 +645,58 @@ Ohai.plugin(:Network) do
     end
   end
 
+  # net-tools 2, in RHEL 7, Debian 9 and Ubuntu 18.04 and later, prints:
+  #
+  #   eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+  #           inet 10.0.0.5  netmask 255.255.255.0  broadcast 10.0.0.255
+  #           inet6 fe80::5054:ff:feaa:3  prefixlen 64  scopeid 0x20<link>
+  #           ether 52:54:00:aa:00:03  txqueuelen 1000  (Ethernet)
+  #           RX packets 6  bytes 516 (516.0 B)
+  #           RX errors 0  dropped 0  overruns 0  frame 0
+  #           TX packets 7  bytes 586 (586.0 B)
+  #           TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+  def parse_ifconfig_net_tools_2(iface, net_counters, output)
+    cint = nil
+    output.each_line do |line|
+      case line
+      when /^(\S+): flags=\d+<([^>]*)>\s+mtu (\d+)/
+        cint = $1
+        iface[cint] = Mash.new(flags: $2.split(","), mtu: $3)
+        if cint =~ /^(\w+?)(\d+.*)/
+          iface[cint][:type] = $1
+          iface[cint][:number] = $2
+        end
+      when /^\s+inet (\S+)\s+netmask (\S+)(?:\s+(broadcast|destination) (\S+))?/
+        address = { "family" => "inet", "netmask" => $2 }
+        address["broadcast"] = $4 if $3 == "broadcast"
+        iface[cint][:peer] = $4 if $3 == "destination"
+        iface[cint][:addresses] ||= Mash.new
+        iface[cint][:addresses][$1] = address
+      when /^\s+inet6 ([a-f0-9:]+)\s+prefixlen (\d+)\s+scopeid 0x\h+<(\w+)>/
+        iface[cint][:addresses] ||= Mash.new
+        iface[cint][:addresses][$1] = { "family" => "inet6", "prefixlen" => $2, "scope" => ($3 == "host" ? "Node" : $3.capitalize) }
+      when /^\s+\S+(?:\s+(\S+))?\s+txqueuelen (\d+)\s+\((.+)\)$/
+        # an interface without a MAC address prints "unspec 00-00-00-..." or no address
+        address, queuelen, encap = $1, $2, $3
+        iface[cint][:encapsulation] = linux_encaps_lookup(encap)
+        if address&.match?(/\A\h\h(:\h\h)+\z/)
+          iface[cint][:addresses] ||= Mash.new
+          iface[cint][:addresses][address.upcase] = { "family" => "lladdr" }
+        end
+        net_counters[cint] ||= Mash.new
+        net_counters[cint][:tx] = { "queuelen" => queuelen }
+      when /^\s+(RX|TX) packets (\d+)\s+bytes (\d+)/
+        net_counters[cint] ||= Mash.new
+        net_counters[cint][$1.downcase] ||= Mash.new
+        net_counters[cint][$1.downcase].merge!("packets" => $2, "bytes" => $3)
+      when /^\s+RX errors (\d+)\s+dropped (\d+)\s+overruns (\d+)\s+frame (\d+)/
+        net_counters[cint][:rx].merge!("errors" => $1, "drop" => $2, "overrun" => $3, "frame" => $4)
+      when /^\s+TX errors (\d+)\s+dropped (\d+)\s+overruns (\d+)\s+carrier (\d+)\s+collisions (\d+)/
+        net_counters[cint][:tx].merge!("errors" => $1, "drop" => $2, "overrun" => $3, "carrier" => $4, "collisions" => $5)
+      end
+    end
+  end
+
   # returns the macaddress for interface from a hash of interfaces (iface elsewhere in this file)
   def get_mac_for_interface(interfaces, interface)
     return "00:00:00:00:00:00" if interfaces[interface][:flags].include?("LOOPBACK")
@@ -857,15 +909,22 @@ Ohai.plugin(:Network) do
     else # ip binary not available, falling back to net-tools, e.g. route, ifconfig
       begin
         so = shell_out("route -n")
-        route_result = so.stdout.split($/).grep( /^0.0.0.0/ )[0].split( /[ \t]+/ )
-        network[:default_gateway], network[:default_interface] = route_result.values_at(1, 7)
+        route_result = so.stdout.split($/).grep( /^0\.0\.0\.0/ )[0]&.split( /[ \t]+/ )
+        if route_result
+          network[:default_gateway], network[:default_interface] = route_result.values_at(1, 7)
+        else
+          logger.trace("Plugin Network: Unable to determine default interface as there is no default route")
+        end
       rescue Ohai::Exceptions::Exec
         logger.trace("Plugin Network: Unable to determine default interface")
       end
 
       so = shell_out("ifconfig -a")
+      net_tools_2 = so.stdout.match?(/^\S+: flags=/)
+      parse_ifconfig_net_tools_2(iface, net_counters, so.stdout) if net_tools_2
+
       cint = nil
-      so.stdout.lines do |line|
+      (net_tools_2 ? "" : so.stdout).lines do |line|
         tmp_addr = nil
         # dev_valid_name in the kernel only excludes slashes, nulls, spaces
         # http://git.kernel.org/?p=linux/kernel/git/stable/linux-stable.git;a=blob;f=net/core/dev.c#l851
@@ -877,7 +936,7 @@ Ohai.plugin(:Network) do
             iface[cint][:number] = $2
           end
         end
-        if line =~ /Link encap:(Local Loopback)/ || line =~ /Link encap:(.+?)\s/
+        if line =~ /Link encap:(.+?)(?:\s\s|$)/
           iface[cint][:encapsulation] = linux_encaps_lookup($1)
         end
         if line =~ /HWaddr (.+?)\s/

@@ -465,6 +465,52 @@ describe Ohai::System, "Darwin Network Plugin" do
       expect(@plugin["network"]["interfaces"]["en1"]["addresses"]["2001:44b8:4186:1100:ba8d:12ff:fe3a:32de"]["family"]).to eq("inet6")
     end
 
+    it "records the flags of ipv6 addresses as tags" do
+      addresses = @plugin["network"]["interfaces"]["en1"]["addresses"]
+      expect(addresses["2001:44b8:4186:1100:ba8d:12ff:fe3a:32de"]["tags"]).to eq(%w{autoconf})
+      expect(addresses["2001:44b8:4186:1100:7dba:7a60:97a:e14a"]["tags"]).to eq(%w{autoconf temporary})
+    end
+
+    it "does not set tags on an ipv6 address without flags" do
+      expect(@plugin["network"]["interfaces"]["en1"]["addresses"]["fe80::ba8d:12ff:fe3a:32de"]).not_to have_key("tags")
+      expect(@plugin["network"]["interfaces"]["lo0"]["addresses"]["::1"]).not_to have_key("tags")
+    end
+
+    context "with several ipv6 addresses on the default interface" do
+      # the format of each line was recorded on macOS 26.6
+      def ip6address_from(*inet6_lines)
+        ifconfig = <<~IFCONFIG + inet6_lines.map { |l| "\t#{l} \n" }.join
+          en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+          \tether c2:9f:c3:00:11:22
+          \tinet 192.168.64.153 netmask 0xffffff00 broadcast 192.168.64.255
+          \tinet6 fe80::12:112f:251e:892b%en0 prefixlen 64 secured scopeid 0x6
+        IFCONFIG
+        allow(@plugin).to receive(:shell_out).with("ifconfig -a").and_return(mock_shell_out(0, ifconfig, ""))
+        @plugin.run
+        addresses = get_plugin("network")
+        addresses[:network] = @plugin[:network]
+        addresses.run
+        addresses[:ip6address]
+      end
+
+      it "records flags printed before the scopeid" do
+        ip6address_from
+        expect(@plugin["network"]["interfaces"]["en0"]["addresses"]["fe80::12:112f:251e:892b"]["tags"]).to eq(%w{secured})
+      end
+
+      it "does not pick a deprecated address over a preferred one" do
+        expect(ip6address_from("inet6 2001:db8::50 prefixlen 64", "inet6 2001:db8::10 prefixlen 64 deprecated")).to eq("2001:db8::50")
+      end
+
+      it "picks a static address over an autoconfigured one" do
+        expect(ip6address_from("inet6 2001:db8::50 prefixlen 64", "inet6 2001:db8::10 prefixlen 64 autoconf secured")).to eq("2001:db8::50")
+      end
+
+      it "does not pick an address that failed duplicate address detection" do
+        expect(ip6address_from("inet6 2001:db8::50 prefixlen 64 autoconf secured", "inet6 2001:db8::10 prefixlen 64 duplicated")).to eq("2001:db8::50")
+      end
+    end
+
     it "detects the mac addresses of the ethernet interface" do
       expect(@plugin["network"]["interfaces"]["en1"]["addresses"].keys).to include("b8:8d:12:3a:32:de")
       expect(@plugin["network"]["interfaces"]["en1"]["addresses"]["b8:8d:12:3a:32:de"]["family"]).to eq("lladdr")

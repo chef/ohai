@@ -1,0 +1,38 @@
+$ ip addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host proto kernel_lo 
+       valid_lft forever preferred_lft forever
+2: eth0@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:10 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 192.0.2.60/24 metric 100 brd 192.0.2.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 2001:db8:60::2/64 metric 100 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:feaa:10/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+$ ip -d -s link
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0 allmulti 0 minmtu 0 maxmtu 0 addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+    RX:  bytes packets errors dropped  missed   mcast           
+             0       0      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+             0       0      0       0       0       0 
+2: eth0@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:10 brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 0 allmulti 0 minmtu 68 maxmtu 65535 
+    veth addrgenmode eui64 numtxqueues 4 numrxqueues 4 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536 gso_ipv4_max_size 65536 gro_ipv4_max_size 65536 
+    RX:  bytes packets errors dropped  missed   mcast           
+           516       6      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+           666       7      0       0       0       0 
+$ ip -f inet neigh show
+$ ip -f inet6 neigh show
+$ ip -o -f inet route show table main
+default via 192.0.2.1 dev eth0 metric 100 
+192.0.2.0/24 dev eth0 proto kernel scope link src 192.0.2.60 metric 100 
+$ ip -o -f inet6 route show table main
+2001:db8:60::/64 dev eth0 proto kernel metric 100 pref medium
+fe80::/64 dev eth0 proto kernel metric 256 pref medium
+default via 2001:db8:60::1 dev eth0 metric 100 pref medium

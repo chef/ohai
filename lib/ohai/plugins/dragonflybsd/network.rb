@@ -46,7 +46,8 @@ Ohai.plugin(:Network) do
       if line =~ /^([0-9a-zA-Z\.]+):\s+/
         cint = $1
         iface[cint] = Mash.new
-        if cint =~ /^(\w+)(\d+.*)/
+        # the type ends in a letter, so vlan10 is vlan + 10
+        if cint =~ /^(\w*[a-zA-Z_])(\d+.*)/
           iface[cint][:type] = $1
           iface[cint][:number] = $2
         end

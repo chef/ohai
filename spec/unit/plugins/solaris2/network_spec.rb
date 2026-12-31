@@ -157,6 +157,27 @@ describe Ohai::System, "Solaris2.X network plugin" do
       expect(@plugin["network"]["interfaces"]["e1000g0:3"]["encapsulation"]).to eq("Ethernet")
     end
 
+    {
+      "net0" => %w{net 0},
+      "e1000g0:3" => %w{e1000g 0:3},
+      "net10" => %w{net 10},
+      "net10:1" => %w{net 10:1},
+      "e1000g12" => %w{e1000g 12},
+      "igb10" => %w{igb 10},
+    }.each do |name, (type, number)|
+      it "splits #{name} into type #{type} and number #{number}, and detects its encapsulation" do
+        ifconfig = <<~IFCONFIG
+          #{name}: flags=201000843<UP,BROADCAST,RUNNING,MULTICAST,IPv4,CoS> mtu 1500 index 3
+          \tinet 10.2.115.28 netmask ffffff80 broadcast 10.2.115.127
+        IFCONFIG
+        allow(@plugin).to receive(:shell_out).with("ifconfig -a").and_return(mock_shell_out(0, ifconfig, ""))
+        @plugin.run
+        expect(@plugin["network"]["interfaces"][name]["type"]).to eq(type)
+        expect(@plugin["network"]["interfaces"][name]["number"]).to eq(number)
+        expect(@plugin["network"]["interfaces"][name]["encapsulation"]).to eq("Ethernet")
+      end
+    end
+
     it "detects the L3PROTECT network flag" do
       expect(@plugin["network"]["interfaces"]["net0"]["flags"]).to include("L3PROTECT")
     end

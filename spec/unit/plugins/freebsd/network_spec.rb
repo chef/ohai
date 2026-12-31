@@ -169,6 +169,22 @@ describe Ohai::System, "FreeBSD Network Plugin" do
       expect(@plugin["network"]["interfaces"]["vtnet0"]["addresses"]["fa:16:3e:ba:3e:25"]["family"]).to eq("lladdr")
     end
 
+    {
+      "vtnet0" => %w{vtnet 0},
+      "ix10" => %w{ix 10},
+      "ix10.100" => %w{ix 10.100},
+      "epair12a" => %w{epair 12a},
+      "bridge100" => %w{bridge 100},
+    }.each do |name, (type, number)|
+      it "splits #{name} into type #{type} and number #{number}" do
+        ifconfig = "#{name}: flags=8843<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> metric 0 mtu 1500\n"
+        allow(@plugin).to receive(:shell_out).with(/ifconfig -a$/).and_return(mock_shell_out(0, ifconfig, ""))
+        @plugin.run
+        expect(@plugin["network"]["interfaces"][name]["type"]).to eq(type)
+        expect(@plugin["network"]["interfaces"][name]["number"]).to eq(number)
+      end
+    end
+
     it "detects the encapsulation type of the ethernet interface" do
       expect(@plugin["network"]["interfaces"]["vtnet0"]["encapsulation"]).to eq("Ethernet")
     end

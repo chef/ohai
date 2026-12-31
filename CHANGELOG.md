@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.110 -->
-## [v19.1.110](https://github.com/chef/ohai/tree/v19.1.110) (2026-12-31)
+<!-- latest_release 19.1.111 -->
+## [v19.1.111](https://github.com/chef/ohai/tree/v19.1.111) (2026-12-31)
 
 #### Merged Pull Requests
-- Detect logical domains and kernel zones on Solaris [#2067](https://github.com/chef/ohai/pull/2067) ([tas50](https://github.com/tas50))
+- Keep the hypervisor as the primary system on Solaris VMs [#2018](https://github.com/chef/ohai/pull/2018) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Keep the hypervisor as the primary system on Solaris VMs [#2018](https://github.com/chef/ohai/pull/2018) ([tas50](https://github.com/tas50)) <!-- 19.1.111 -->
 - Detect logical domains and kernel zones on Solaris [#2067](https://github.com/chef/ohai/pull/2067) ([tas50](https://github.com/tas50)) <!-- 19.1.110 -->
 - Pass the DMI product name to the BSD virtualization check [#2066](https://github.com/chef/ohai/pull/2066) ([tas50](https://github.com/tas50)) <!-- 19.1.109 -->
 - Detect VMs from the device tree on arm64, ppc64le and riscv64 [#2079](https://github.com/chef/ohai/pull/2079) ([tas50](https://github.com/tas50)) <!-- 19.1.108 -->

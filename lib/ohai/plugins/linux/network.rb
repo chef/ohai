@@ -31,6 +31,10 @@ Ohai.plugin(:Network) do
     return "IPIP" if encap.eql?("IPIP Tunnel")
     return "6to4" if encap.eql?("IPv6-in-IPv4")
     return "Ethernet" if encap.eql?("ether")
+    return "PPP" if encap.eql?("ppp")
+    # iproute2 in RHEL 6 prints the ARPHRD_* number of these types
+    return "none" if encap.eql?("[65534]")
+    return "gre6" if encap.eql?("[823]")
 
     encap
   end
@@ -54,7 +58,8 @@ Ohai.plugin(:Network) do
   def extract_neighbors(family, iface, neigh_attr)
     so = shell_out("ip -f #{family[:name]} neigh show")
     so.stdout.lines do |line|
-      if line =~ /^([a-f0-9\:\.]+)\s+dev\s+([^\s]+)\s+lladdr\s+([a-fA-F0-9\:]+)/
+      # on a multipoint GRE tunnel the lladdr is the neighbor's IPv4 address
+      if line =~ /^([a-f0-9\:\.]+)\s+dev\s+([^\s]+)\s+lladdr\s+([a-fA-F0-9\:\.]+)/
         interface = iface[$2]
         unless interface
           logger.warn("Plugin Network: neighbor list has entries for unknown interface #{$2}")
@@ -582,12 +587,21 @@ Ohai.plugin(:Network) do
     end
   end
 
+  # link/ether 52:54:00:12:34:56 brd ff:ff:ff:ff:ff:ff, or for a layer 3
+  # tunnel, its local endpoint instead of a MAC address:
+  #   link/gre 192.0.2.1 peer 192.0.2.2
+  #   link/tunnel6 2001:db8:8::1 peer 2001:db8:8::2
+  #   link/gre6 20:01:0d:b8:00:08:00:00:00:00:00:00:00:00:00:01 (older iproute2)
+  # PPP, tun and WireGuard interfaces have no address at all: link/ppp, link/none
   def parse_ip_addr_link_line(cint, iface, line)
-    if line =~ %r{link/(\w+) ([\da-f\:]+) }
+    if line =~ %r{^\s+link/(\S+)(?: ([\da-f:.]+))?}
+      address = $2
       iface[cint][:encapsulation] = linux_encaps_lookup($1)
-      unless $2 == "00:00:00:00:00:00"
+      return if iface[cint][:encapsulation] == "gre6"
+
+      if address&.match?(/\A\h\h(:\h\h)+\z/) && address != "00:00:00:00:00:00"
         iface[cint][:addresses] ||= Mash.new
-        iface[cint][:addresses][$2.upcase] = { "family" => "lladdr" }
+        iface[cint][:addresses][address.upcase] = { "family" => "lladdr" }
       end
     end
   end

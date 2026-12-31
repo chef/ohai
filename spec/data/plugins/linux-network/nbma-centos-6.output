@@ -1,0 +1,69 @@
+$ ip addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP qlen 1000
+    link/ether 52:54:00:aa:00:12 brd ff:ff:ff:ff:ff:ff
+    inet 192.0.2.62/24 brd 192.0.2.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 2001:db8:62::2/64 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:feaa:12/64 scope link 
+       valid_lft forever preferred_lft forever
+3: gre1@NONE: <UP,LOWER_UP> mtu 1472 qdisc noqueue state UNKNOWN qlen 1000
+    link/gre 192.0.2.62 brd 0.0.0.0
+    inet 10.99.0.2/24 scope global gre1
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5efe:c000:23e/64 scope link 
+       valid_lft forever preferred_lft forever
+4: gre6@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1448 qdisc noqueue state UNKNOWN qlen 1000
+    link/[823] 20:01:0d:b8:00:62:00:00:00:00:00:00:00:00:00:02 peer 20:01:0d:b8:00:62:00:00:00:00:00:00:00:00:00:09
+    inet 10.98.0.1/30 scope global gre6
+       valid_lft forever preferred_lft forever
+    inet6 fe80::3833:32ff:fec9:d324/64 scope link 
+       valid_lft forever preferred_lft forever
+$ ip -d -s link
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    344        2        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    344        2        0       0       0       0       
+2: eth0@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP qlen 1000
+    link/ether 52:54:00:aa:00:12 brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    veth 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    586        7        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    1182       13       0       0       0       0       
+3: gre1@NONE: <UP,LOWER_UP> mtu 1472 qdisc noqueue state UNKNOWN qlen 1000
+    link/gre 192.0.2.62 brd 0.0.0.0 promiscuity 0 
+    gre remote any local 192.0.2.62 ttl 64 ikey 0.0.0.1 ikey 0.0.0.1 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    0          0        0       0       0       0       
+4: gre6@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1448 qdisc noqueue state UNKNOWN qlen 1000
+    link/[823] 20:01:0d:b8:00:62:00:00:00:00:00:00:00:00:00:02 peer 20:01:0d:b8:00:62:00:00:00:00:00:00:00:00:00:09 promiscuity 0 
+    ip6gre 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    144        2        0       0       0       0       
+$ ip -f inet neigh show
+10.99.0.1 dev gre1 lladdr 203.0.113.50 PERMANENT
+$ ip -f inet6 neigh show
+2001:db8:62::9 dev eth0  FAILED
+$ ip -o -f inet route show table main
+default via 192.0.2.1 dev eth0 
+10.98.0.0/30 dev gre6  proto kernel  scope link  src 10.98.0.1 
+10.99.0.0/24 dev gre1  proto kernel  scope link  src 10.99.0.2 
+192.0.2.0/24 dev eth0  proto kernel  scope link  src 192.0.2.62 
+$ ip -o -f inet6 route show table main
+2001:db8:62::/64 dev eth0  proto kernel  metric 256 
+fe80::/64 dev eth0  proto kernel  metric 256 
+fe80::/64 dev gre1  proto kernel  metric 256 
+fe80::/64 dev gre6  proto kernel  metric 256 

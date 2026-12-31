@@ -1,0 +1,76 @@
+$ ifconfig -a
+bond0     Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          inet6 addr: fe80::5054:ff:feaa:1/64 Scope:Link
+          UP BROADCAST RUNNING MASTER MULTICAST  MTU:1500  Metric:1
+          RX packets:13 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:36 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:1102 (1.0 KiB)  TX bytes:3148 (3.0 KiB)
+
+bond0.100 Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          inet addr:192.0.2.10  Bcast:192.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:feaa:1/64 Scope:Link
+          inet6 addr: 2001:db8:64::10/64 Scope:Global
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:8 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 b)  TX bytes:756 (756.0 b)
+
+bond0.300 Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          inet addr:10.30.0.1  Bcast:0.0.0.0  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:feaa:1/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:7 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 b)  TX bytes:586 (586.0 b)
+
+br0       Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          inet addr:198.51.100.10  Bcast:198.51.100.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:feaa:1/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:8 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 b)  TX bytes:704 (704.0 b)
+
+eth0      Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          UP BROADCAST RUNNING SLAVE MULTICAST  MTU:1500  Metric:1
+          RX packets:7 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:37 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:586 (586.0 b)  TX bytes:3238 (3.1 KiB)
+
+eth1      Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          UP BROADCAST RUNNING SLAVE MULTICAST  MTU:1500  Metric:1
+          RX packets:6 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:1 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:516 (516.0 b)  TX bytes:90 (90.0 b)
+
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 b)  TX bytes:0 (0.0 b)
+
+vlan200   Link encap:Ethernet  HWaddr 52:54:00:AA:00:01  
+          inet6 addr: fe80::5054:ff:feaa:1/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:15 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 b)  TX bytes:1290 (1.2 KiB)
+
+$ route -n
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         192.0.2.1       0.0.0.0         UG    0      0        0 bond0.100
+10.30.0.0       0.0.0.0         255.255.255.0   U     0      0        0 bond0.300
+192.0.2.0       0.0.0.0         255.255.255.0   U     0      0        0 bond0.100
+198.51.100.0    0.0.0.0         255.255.255.0   U     0      0        0 br0
+$ arp -an

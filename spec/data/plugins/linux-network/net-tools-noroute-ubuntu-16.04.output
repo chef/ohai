@@ -1,0 +1,24 @@
+$ ifconfig -a
+eth0      Link encap:Ethernet  HWaddr 52:54:00:aa:00:0e  
+          inet addr:192.0.2.41  Bcast:192.0.2.255  Mask:255.255.255.0
+          inet6 addr: fe80::5054:ff:feaa:e/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:6 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:7 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:516 (516.0 B)  TX bytes:586 (586.0 B)
+
+lo        Link encap:Local Loopback  
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000 
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+$ route -n
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+192.0.2.0       0.0.0.0         255.255.255.0   U     0      0        0 eth0
+$ arp -an

@@ -25,9 +25,13 @@ Ohai.plugin(:NetworkAddresses) do
 
   depends "network/interfaces"
 
-  # iproute2 tags which mean an address was not statically configured.
+  # tags of an address that failed duplicate address detection or hasn't
+  # finished it: iproute2 prints "dadfailed", macOS's ifconfig "duplicated"
+  UNUSABLE_TAGS ||= %w{dadfailed duplicated tentative}.freeze
+
+  # iproute2 and macOS ifconfig tags which mean an address was not statically configured.
   # NetworkManager does SLAAC in userspace, so its addresses are only "dynamic"
-  AUTOCONF_TAGS ||= %w{dynamic mngtmpaddr stable-privacy temporary}.freeze
+  AUTOCONF_TAGS ||= %w{autoconf dynamic mngtmpaddr stable-privacy temporary}.freeze
 
   # is this address in fc00::/7?
   def unique_local?(ip)
@@ -71,7 +75,7 @@ Ohai.plugin(:NetworkAddresses) do
         # the kernel does not use an IPv6 address that is still tentative or
         # failed duplicate address detection; a deprecated one only as a last resort
         tags = addr_v["tags"] || []
-        next if tags.include?("dadfailed") || tags.include?("tentative")
+        next if tags.intersect?(UNUSABLE_TAGS)
 
         ip = addr_v["prefixlen"] ? IPAddress("#{addr}/#{addr_v["prefixlen"]}") : IPAddress("#{addr}/#{addr_v["netmask"]}")
 

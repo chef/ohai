@@ -53,6 +53,10 @@ Ohai.plugin(:Network) do
     media
   end
 
+  # address flags ifconfig prints after the prefix length
+  # (in6_status in Apple's network_cmds, ifconfig.tproj/af_inet6.c)
+  INET6_FLAGS ||= %w{anycast tentative optimistic duplicated detached deprecated autoconf temporary dynamic secured clat46}.freeze
+
   def darwin_encaps_lookup(ifname)
     return "Loopback" if ifname.eql?("lo")
     return "1394" if ifname.eql?("fw")
@@ -162,6 +166,11 @@ Ohai.plugin(:Network) do
       if line =~ /^\s+supported media: (.*)/
         iface[cint][:media] ||= Mash.new
         iface[cint][:media][:supported] = parse_media($1)
+      end
+      if ( inet6 = line.match(/^\s+inet6 ([a-f0-9:]+).* prefixlen \d+ (.+)/) )
+        tags = inet6[2].split & INET6_FLAGS
+        address = iface[cint][:addresses][inet6[1]]
+        address["tags"] = tags if address && !tags.empty?
       end
     end
 

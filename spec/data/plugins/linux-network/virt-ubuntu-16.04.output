@@ -1,0 +1,99 @@
+$ ip addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:0f brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet 192.0.2.50/24 brd 192.0.2.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:feaa:f/64 scope link 
+       valid_lft forever preferred_lft forever
+3: mv0@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 86:70:8c:d8:92:9a brd ff:ff:ff:ff:ff:ff
+    inet6 fe80::8470:8cff:fed8:929a/64 scope link 
+       valid_lft forever preferred_lft forever
+4: vx42: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/ether 66:db:4c:34:61:64 brd ff:ff:ff:ff:ff:ff
+    inet 10.42.0.1/24 scope global vx42
+       valid_lft forever preferred_lft forever
+    inet6 fe80::64db:4cff:fe34:6164/64 scope link 
+       valid_lft forever preferred_lft forever
+5: vti1@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1480 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/ipip 192.0.2.50 peer 192.0.2.51
+    inet 10.43.0.1/30 scope global vti1
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5efe:c000:232/64 scope link 
+       valid_lft forever preferred_lft forever
+6: team0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default qlen 1000
+    link/ether 4e:e1:10:7f:d4:ec brd ff:ff:ff:ff:ff:ff
+7: gre2@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1472 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/gre 192.0.2.50 peer 192.0.2.52
+    inet6 fe80::5efe:c000:232/64 scope link 
+       valid_lft forever preferred_lft forever
+$ ip -d -s link
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    1012       7        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    1012       7        0       0       0       0       
+2: eth0@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:0f brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 1 
+    veth addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    516        6        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    1508       22       0       0       0       0       
+3: mv0@eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 86:70:8c:d8:92:9a brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    macvlan  mode bridge addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    586        7        0       0       0       0       
+4: vx42: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ether 66:db:4c:34:61:64 brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    vxlan id 42 remote 192.0.2.51 dev eth0 srcport 0 0 dstport 4789 ageing 300 udpcsum addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    6          0        0       0       0       0       
+5: vti1@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1480 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/ipip 192.0.2.50 peer 192.0.2.51 promiscuity 0 
+    vti remote 192.0.2.51 local 192.0.2.50 ikey 0.0.0.7 okey 0.0.0.7 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    0          0        0       0       0       0       
+6: team0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default qlen 1000
+    link/ether 4e:e1:10:7f:d4:ec brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    team addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    0          0        0       0       0       0       
+7: gre2@NONE: <POINTOPOINT,NOARP,UP,LOWER_UP> mtu 1472 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/gre 192.0.2.50 peer 192.0.2.52 promiscuity 0 
+    gre remote 192.0.2.52 local 192.0.2.50 ttl inherit ikey 0.0.0.9 okey 0.0.0.9 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    112        2        0       0       0       0       
+$ ip -f inet neigh show
+192.0.2.52 dev eth0  INCOMPLETE
+192.0.2.51 dev eth0  FAILED
+$ ip -f inet6 neigh show
+$ ip -o -f inet route show table main
+default via 192.0.2.1 dev eth0 
+10.42.0.0/24 dev vx42  proto kernel  scope link  src 10.42.0.1 
+10.43.0.0/30 dev vti1  proto kernel  scope link  src 10.43.0.1 
+192.0.2.0/24 dev eth0  proto kernel  scope link  src 192.0.2.50 
+$ ip -o -f inet6 route show table main
+fe80::/64 dev eth0  proto kernel  metric 256  pref medium
+fe80::/64 dev mv0  proto kernel  metric 256  pref medium
+fe80::/64 dev vx42  proto kernel  metric 256  pref medium
+fe80::/64 dev vti1  proto kernel  metric 256  pref medium
+fe80::/64 dev gre2  proto kernel  metric 256  pref medium

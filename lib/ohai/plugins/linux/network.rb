@@ -181,7 +181,9 @@ Ohai.plugin(:Network) do
         if line =~ /\bsrc\s+([^\s]+)\b/ && (!route_int || line.include?("nexthop"))
           # only clobber previously set route_int if we find a match
           if (match = iface.select { |name, intf| intf.fetch("addresses", {}).any? { |addr, _| addr == $1 } }.keys.first)
-            route_int = match
+            # an address labeled eth0:1 is recorded on "eth0:1", but the device is eth0
+            device = match.sub(/:\d+\z/, "")
+            route_int = iface.key?(device) ? device : match
             route_entry[:inferred] = true
           end
         end
@@ -646,10 +648,14 @@ Ohai.plugin(:Network) do
   end
 
   # returns the macaddress for interface from a hash of interfaces (iface elsewhere in this file)
+  # or nil if it has none. Not every interface without a MAC has the NOARP flag:
+  # a multipoint GRE tunnel with ARP enabled for NHRP doesn't.
   def get_mac_for_interface(interfaces, interface)
-    return "00:00:00:00:00:00" if interfaces[interface][:flags].include?("LOOPBACK")
+    flags = interfaces[interface][:flags] || []
+    return "00:00:00:00:00:00" if flags.include?("LOOPBACK")
+    return if flags.include?("NOARP")
 
-    interfaces[interface][:addresses].find { |k, v| v["family"] == "lladdr" }.first unless interfaces[interface][:addresses].nil? || interfaces[interface][:flags].include?("NOARP")
+    interfaces[interface][:addresses]&.find { |_, v| v["family"] == "lladdr" }&.first
   end
 
   # returns the default route with the lowest metric (unspecified metric is 0)

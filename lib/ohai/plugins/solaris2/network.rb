@@ -124,7 +124,8 @@ Ohai.plugin(:Network) do
           flags = []
         end
         iface[cint][:flags] = first_stanza ? flags.flatten : iface[cint][:flags] | flags.flatten
-        if cint =~ /^(\w+)(\d+.*)/
+        # the type ends in a letter, so e1000g10 is e1000g + 10
+        if cint =~ /^(\w*[a-zA-Z_])(\d+.*)/
           iface[cint][:type] = $1
           iface[cint][:number] = $2
           iface[cint][:encapsulation] = solaris_encaps_lookup($1)

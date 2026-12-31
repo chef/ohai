@@ -478,6 +478,29 @@ describe Ohai::System, "Darwin Network Plugin" do
       expect(@plugin["network"]["interfaces"]["en1"]["flags"].sort).to eq(%w{BROADCAST MULTICAST RUNNING SIMPLEX SMART UP})
     end
 
+    {
+      "en1" => %w{en 1},
+      "p2p0" => %w{p2p 0},
+      "en10" => %w{en 10},
+      "utun12" => %w{utun 12},
+      "bridge100" => %w{bridge 100},
+      "feth1024" => %w{feth 1024},
+    }.each do |name, (type, number)|
+      it "splits #{name} into type #{type} and number #{number}" do
+        ifconfig = "#{name}: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500\n"
+        allow(@plugin).to receive(:shell_out).with("ifconfig -a").and_return(mock_shell_out(0, ifconfig, ""))
+        @plugin.run
+        expect(@plugin["network"]["interfaces"][name]["type"]).to eq(type)
+        expect(@plugin["network"]["interfaces"][name]["number"]).to eq(number)
+      end
+    end
+
+    it "detects the encapsulation of an interface numbered 10 or higher" do
+      allow(@plugin).to receive(:shell_out).with("ifconfig -a").and_return(mock_shell_out(0, "gif10: flags=8010<POINTOPOINT,MULTICAST> mtu 1280\n", ""))
+      @plugin.run
+      expect(@plugin["network"]["interfaces"]["gif10"]["encapsulation"]).to eq("IPIP")
+    end
+
     it "detects the mtu of the ethernet interface" do
       expect(@plugin["network"]["interfaces"]["en1"]["mtu"]).to eq("1500")
     end

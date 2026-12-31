@@ -122,7 +122,8 @@ Ohai.plugin(:Network) do
           flags = []
         end
         iface[cint][:flags] = flags.flatten
-        if cint =~ /^(\w+)(\d+.*)/
+        # the type ends in a letter, so en10 is en + 10 and p2p0 is p2p + 0
+        if cint =~ /^(\w*[a-zA-Z_])(\d+.*)/
           iface[cint][:type] = $1
           iface[cint][:number] = $2
           iface[cint][:encapsulation] = darwin_encaps_lookup($1)

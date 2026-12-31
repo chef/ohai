@@ -629,19 +629,23 @@ Ohai.plugin(:Network) do
     cint
   end
 
+  # inet6 fe80::1/64 scope link
+  # inet6 2001:db8::2 peer 2001:db8::1/64 scope global
+  # inet6 2001:db8::2/64 metric 100 scope global dynamic
+  # inet6 fe80::1/64 scope link stable-privacy proto kernel_ll
   def parse_ip_addr_inet6_line(cint, iface, line)
-    if line =~ %r{inet6 ([a-f0-9\:]+)/(\d+) scope (\w+)( .*)?}
+    if line =~ %r{inet6 ([a-f0-9\:]+)(?: peer ([a-f0-9\:]+))?/(\d+)(?: metric \d+)? scope (\w+)( .*)?}
       iface[cint][:addresses] ||= Mash.new
-      tmp_addr = $1
-      tags = $4 || ""
-      tags = tags.split
+      tmp_addr, peer, prefixlen, scope, tags = $1, $2, $3, $4, $5.to_s
 
       iface[cint][:addresses][tmp_addr] = {
         "family" => "inet6",
-        "prefixlen" => $2,
-        "scope" => ($3.eql?("host") ? "Node" : $3.capitalize),
-        "tags" => tags,
+        "prefixlen" => prefixlen,
+        "scope" => (scope.eql?("host") ? "Node" : scope.capitalize),
+        # "proto kernel_ll" is what added the address, not one of its flags
+        "tags" => tags.sub(/ proto \S+/, "").split,
       }
+      iface[cint][:addresses][tmp_addr][:peer] = peer if peer
     end
   end
 

@@ -1,16 +1,17 @@
 # Change Log
 
-<!-- latest_release 19.1.113 -->
-## [v19.1.113](https://github.com/chef/ohai/tree/v19.1.113) (2026-12-31)
+<!-- latest_release 19.1.114 -->
+## [v19.1.114](https://github.com/chef/ohai/tree/v19.1.114) (2026-12-31)
 
 #### Merged Pull Requests
-- Read Solaris zpool device status when not running as root [#2012](https://github.com/chef/ohai/pull/2012) ([tas50](https://github.com/tas50))
+- Don&#39;t pick deprecated IPv6 addresses on macOS [#2087](https://github.com/chef/ohai/pull/2087) ([tas50](https://github.com/tas50))
 <!-- latest_release -->
 
 <!-- release_rollup since=19.1.53 -->
 ### Changes not yet released to rubygems.org
 
 #### Merged Pull Requests
+- Don&#39;t pick deprecated IPv6 addresses on macOS [#2087](https://github.com/chef/ohai/pull/2087) ([tas50](https://github.com/tas50)) <!-- 19.1.114 -->
 - Read Solaris zpool device status when not running as root [#2012](https://github.com/chef/ohai/pull/2012) ([tas50](https://github.com/tas50)) <!-- 19.1.113 -->
 - Split interface names numbered 10 and up correctly [#2088](https://github.com/chef/ohai/pull/2088) ([tas50](https://github.com/tas50)) <!-- 19.1.112 -->
 - Keep the hypervisor as the primary system on Solaris VMs [#2018](https://github.com/chef/ohai/pull/2018) ([tas50](https://github.com/tas50)) <!-- 19.1.111 -->

@@ -409,6 +409,15 @@ describe Ohai::System, "plugin packages" do
       plugin.run
     end
 
+    it "completes the run with a warning when system_profiler prints nothing" do
+      failing = get_plugin("packages")
+      allow(failing).to receive(:collect_os).and_return(:darwin)
+      allow(failing).to receive(:shell_out).with("system_profiler SPApplicationsDataType -xml").and_return(mock_shell_out(1, "", ""))
+      expect(failing.logger).to receive(:warn).with(/system_profiler returned no application data/)
+      failing.run
+      expect(failing[:packages]).to eq({})
+    end
+
     # apple
     it "gets 'Install macOS Catalina' details" do
       expect(plugin[:packages]["Install macOS Catalina"][:version]).to eq("15.6.00")

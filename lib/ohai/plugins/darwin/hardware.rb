@@ -25,10 +25,27 @@ Ohai.plugin(:Hardware) do
   # a fixed startup cost of a few hundred milliseconds, so one call for all
   # of them is much faster than one call per type.
   #
-  # @return [Hash] the "_items" of each data type, keyed by data type
+  # @return [Hash] the "_items" of each data type, keyed by data type. Empty
+  #   if system_profiler failed or timed out.
   def system_profiler(*datatypes)
     sp_std = shell_out("system_profiler #{datatypes.join(" ")} -xml")
-    Plist.parse_xml(sp_std.stdout).to_h { |entry| [entry["_dataType"], entry["_items"]] }
+    (Plist.parse_xml(sp_std.stdout) || []).to_h { |entry| [entry["_dataType"], entry["_items"]] }
+  rescue Ohai::Exceptions::Exec
+    {}
+  end
+
+  # The values other plugins identify the Mac by, under system_profiler's
+  # names, read from the I/O Registry without system_profiler
+  # @return [Hash]
+  def platform_expert_items
+    ioreg = shell_out("ioreg -rd1 -c IOPlatformExpertDevice").stdout
+    {
+      "machine_model" => ioreg[/"model" = <"([^"]+)">/, 1],
+      "serial_number" => ioreg[/"IOPlatformSerialNumber" = "([^"]+)"/, 1],
+      "platform_UUID" => ioreg[/"IOPlatformUUID" = "([^"]+)"/, 1],
+    }.compact
+  rescue Ohai::Exceptions::Exec
+    {}
   end
 
   collect_data(:darwin) do
@@ -43,7 +60,11 @@ Ohai.plugin(:Hardware) do
 
     profile = system_profiler("SPHardwareDataType", "SPStorageDataType", "SPPowerDataType")
 
-    hw_items = profile["SPHardwareDataType"][0]
+    hw_items = profile["SPHardwareDataType"]&.first
+    unless hw_items
+      logger.warn("Plugin Hardware: system_profiler returned no hardware data. Only collecting the model, serial number and UUID from ioreg")
+      hw_items = platform_expert_items
+    end
     hw_items.delete("_name")
     hardware.merge!(hw_items)
 
@@ -61,7 +82,7 @@ Ohai.plugin(:Hardware) do
     # Storage queries
     storage = []
     drives = profile["SPStorageDataType"]
-    drives.each do |drive_entry|
+    drives&.each do |drive_entry|
       drive = Mash.new
       drive[:name] = drive_entry["_name"]
       drive[:bsd_name] = drive_entry["bsd_name"]
@@ -74,12 +95,12 @@ Ohai.plugin(:Hardware) do
       storage << drive
     end
 
-    hardware["storage"] = storage
+    hardware["storage"] = storage if drives
 
     # Battery queries
     power_entries = profile["SPPowerDataType"]
     battery = Mash.new
-    power_entries.each do |entry|
+    power_entries&.each do |entry|
       if entry.value?("spbattery_information")
         charge = entry["sppower_battery_charge_info"]
         health = entry["sppower_battery_health_info"]
@@ -99,6 +120,6 @@ Ohai.plugin(:Hardware) do
         end
       end
     end
-    hardware[:battery] = battery
+    hardware[:battery] = battery if power_entries
   end
 end

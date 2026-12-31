@@ -154,4 +154,75 @@ describe Ohai::System, "Darwin hardware plugin", :unix_only do
       expect(battery["serial"]).to eq("D123456789ABCDEFG")
     end
   end
+
+  context "when system_profiler fails" do
+    let(:command) { "system_profiler SPHardwareDataType SPStorageDataType SPPowerDataType -xml" }
+
+    # recorded on macOS 27.3 (serial number and UUID replaced)
+    let(:ioreg) do
+      <<~IOREG
+        +-o J614sAP  <class IOPlatformExpertDevice, id 0x100000268, registered, matched, active, busy 0 (6612 ms), retain 42>
+            {
+              "IOPlatformSerialNumber" = "ABCDEFG12345"
+              "model" = <"Mac16,8">
+              "IOPlatformUUID" = "F1A4AE0F-84A8-45D8-83C7-F3F904464FC5"
+            }
+      IOREG
+    end
+
+    before do
+      allow(plugin).to receive(:shell_out).with("ioreg -rd1 -c IOPlatformExpertDevice").and_return(mock_shell_out(0, ioreg, ""))
+      allow(plugin.logger).to receive(:warn)
+    end
+
+    shared_examples "ioreg fallback" do
+      it "identifies the Mac from ioreg" do
+        plugin.run
+        expect(plugin["hardware"]["machine_model"]).to eq("Mac16,8")
+        expect(plugin["hardware"]["serial_number"]).to eq("ABCDEFG12345")
+        expect(plugin["hardware"]["platform_UUID"]).to eq("F1A4AE0F-84A8-45D8-83C7-F3F904464FC5")
+      end
+
+      it "keeps the platform and kernel data" do
+        plugin.run
+        expect(plugin["hardware"]["operating_system_version"]).to eq("10.12")
+        expect(plugin["hardware"]["architecture"]).to eq("x86_64")
+      end
+
+      it "leaves out the storage and battery data it doesn't have" do
+        plugin.run
+        expect(plugin["hardware"]).not_to have_key("storage")
+        expect(plugin["hardware"]).not_to have_key("battery")
+      end
+
+      it "warns" do
+        plugin.run
+        expect(plugin.logger).to have_received(:warn).with(/system_profiler returned no hardware data/)
+      end
+    end
+
+    context "with a timeout" do
+      before { allow(plugin).to receive(:shell_out).with(command).and_raise(Ohai::Exceptions::Exec) }
+
+      include_examples "ioreg fallback"
+    end
+
+    context "with no output" do
+      before { allow(plugin).to receive(:shell_out).with(command).and_return(mock_shell_out(1, "", "")) }
+
+      include_examples "ioreg fallback"
+
+      it "completes the run when ioreg fails too" do
+        allow(plugin).to receive(:shell_out).with("ioreg -rd1 -c IOPlatformExpertDevice").and_raise(Ohai::Exceptions::Exec)
+        plugin.run
+        expect(plugin["hardware"]).not_to have_key("serial_number")
+        expect(plugin["hardware"]["operating_system_version"]).to eq("10.12")
+      end
+    end
+  end
+
+  it "does not run ioreg when system_profiler works" do
+    plugin.run
+    expect(plugin).not_to have_received(:shell_out).with(/ioreg/)
+  end
 end

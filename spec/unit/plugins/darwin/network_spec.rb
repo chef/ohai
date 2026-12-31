@@ -482,6 +482,39 @@ describe Ohai::System, "Darwin Network Plugin" do
       expect(@plugin["network"]["interfaces"]["en1"]["mtu"]).to eq("1500")
     end
 
+    context "with ipv6 addresses on a point-to-point interface" do
+      let(:addresses) { @plugin["network"]["interfaces"]["gif0"]["addresses"] }
+
+      before do
+        # the global address was recorded on macOS 26.6; the link-local one
+        # with a peer follows in6_status in Apple's ifconfig
+        ifconfig = <<~IFCONFIG
+          gif0: flags=8011<UP,POINTOPOINT,MULTICAST> mtu 1280
+          \tinet6 fe80::34cf:2de6:3f34:cd71%gif0 prefixlen 64 scopeid 0x2\s
+          \tinet6 fd00:1::1 --> fd00:1::2 prefixlen 128\s
+          \tinet6 fe80::1%gif0 --> fe80::2%gif0 prefixlen 128 scopeid 0x2\s
+        IFCONFIG
+        allow(@plugin).to receive(:shell_out).with("ifconfig -a").and_return(mock_shell_out(0, ifconfig, ""))
+        @plugin.run
+      end
+
+      it "detects an address with a peer" do
+        expect(addresses["fd00:1::1"]).to eq("family" => "inet6", "prefixlen" => "128", "scope" => "Global", "peer" => "fd00:1::2")
+      end
+
+      it "drops the zone from a link-local address and its peer" do
+        expect(addresses["fe80::1"]).to eq("family" => "inet6", "prefixlen" => "128", "scope" => "Link", "peer" => "fe80::2")
+      end
+
+      it "does not report the peer as an address of the interface" do
+        expect(addresses.keys).to eq(["fe80::34cf:2de6:3f34:cd71", "fd00:1::1", "fe80::1"])
+      end
+
+      it "sets no peer on an address without one" do
+        expect(addresses["fe80::34cf:2de6:3f34:cd71"]).not_to have_key("peer")
+      end
+    end
+
     it "detects the ipv4 addresses of the loopback interface" do
       expect(@plugin["network"]["interfaces"]["lo0"]["addresses"].keys).to include("127.0.0.1")
       expect(@plugin["network"]["interfaces"]["lo0"]["addresses"]["127.0.0.1"]["netmask"]).to eq("255.0.0.0")

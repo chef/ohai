@@ -175,7 +175,9 @@ Ohai.plugin(:NetworkAddresses) do
     if ( peer = network["interfaces"][iface]["addresses"][ipaddress.to_s][:peer] )
       IPAddress(peer) == IPAddress(address_to_match)
     else
-      ipaddress.include? IPAddress(address_to_match)
+      address = IPAddress(address_to_match)
+      # an IPv4 route can have an IPv6 gateway (RFC 5549 / RFC 8950)
+      address.ipv6? == ipaddress.ipv6? && ipaddress.include?(address)
     end
   end
 

@@ -1,0 +1,115 @@
+$ ip addr
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host 
+       valid_lft forever preferred_lft forever
+2: eth0@if2: <BROADCAST,MULTICAST,SLAVE,UP,LOWER_UP> mtu 1500 qdisc noqueue master bond0 state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+3: eth1@if3: <BROADCAST,MULTICAST,SLAVE,UP,LOWER_UP> mtu 1500 qdisc noqueue master bond0 state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+4: bond0: <BROADCAST,MULTICAST,MASTER,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff
+    inet6 fe80::5054:ff:feaa:1/64 scope link 
+       valid_lft forever preferred_lft forever
+5: bond0.100@bond0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff
+    inet 192.0.2.10/24 brd 192.0.2.255 scope global bond0.100
+       valid_lft forever preferred_lft forever
+    inet 192.0.2.9/24 scope global secondary bond0.100
+       valid_lft forever preferred_lft forever
+    inet6 2001:db8:64::10/64 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:feaa:1/64 scope link 
+       valid_lft forever preferred_lft forever
+6: vlan200@bond0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br0 state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff
+    inet6 fe80::5054:ff:feaa:1/64 scope link 
+       valid_lft forever preferred_lft forever
+7: bond0.300@bond0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff
+    inet 10.30.0.1/24 scope global bond0.300
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:feaa:1/64 scope link 
+       valid_lft forever preferred_lft forever
+8: br0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff
+    inet 198.51.100.10/24 brd 198.51.100.255 scope global br0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::5054:ff:feaa:1/64 scope link 
+       valid_lft forever preferred_lft forever
+$ ip -d -s link
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00 promiscuity 0 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    0          0        0       0       0       0       
+2: eth0@if2: <BROADCAST,MULTICAST,SLAVE,UP,LOWER_UP> mtu 1500 qdisc noqueue master bond0 state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 1 
+    veth 
+    bond_slave state ACTIVE mii_status UP link_failure_count 0 perm_hwaddr 52:54:00:aa:00:01 queue_id 0 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    516        6        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    3168       36       0       0       0       0       
+3: eth1@if3: <BROADCAST,MULTICAST,SLAVE,UP,LOWER_UP> mtu 1500 qdisc noqueue master bond0 state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff link-netnsid 0 promiscuity 0 
+    veth 
+    bond_slave state BACKUP mii_status UP link_failure_count 0 perm_hwaddr 52:54:00:aa:00:02 queue_id 0 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    516        6        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    90         1        0       0       0       0       
+4: bond0: <BROADCAST,MULTICAST,MASTER,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 1 
+    bond mode active-backup active_slave eth0 miimon 100 updelay 0 downdelay 0 use_carrier 1 arp_interval 0 arp_validate none arp_all_targets any primary_reselect always fail_over_mac none xmit_hash_policy layer2 resend_igmp 1 num_grat_arp 1 all_slaves_active 0 min_links 0 lp_interval 1 packets_per_slave 1 lacp_rate slow ad_select stable tlb_dynamic_lb 1 addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    1032       12       0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    3078       35       0       0       0       0       
+5: bond0.100@bond0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    vlan protocol 802.1Q id 100 <REORDER_HDR> addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    756        8        0       0       0       0       
+6: vlan200@bond0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br0 state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 1 
+    vlan protocol 802.1Q id 200 <REORDER_HDR> 
+    bridge_slave state forwarding priority 32 cost 2 hairpin off guard off root_block off fastleave off learning on flood on addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    1290       15       0       0       0       0       
+7: bond0.300@bond0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    vlan protocol 802.1ad id 300 <REORDER_HDR> addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    516        6        0       0       0       0       
+8: br0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000
+    link/ether 52:54:00:aa:00:01 brd ff:ff:ff:ff:ff:ff promiscuity 0 
+    bridge forward_delay 1500 hello_time 200 max_age 2000 ageing_time 30000 stp_state 0 priority 32768 vlan_filtering 0 vlan_protocol 802.1Q addrgenmode eui64 
+    RX: bytes  packets  errors  dropped overrun mcast   
+    0          0        0       0       0       0       
+    TX: bytes  packets  errors  dropped carrier collsns 
+    704        8        0       0       0       0       
+$ ip -f inet neigh show
+$ ip -f inet6 neigh show
+$ ip -o -f inet route show table main
+default via 192.0.2.1 dev bond0.100 
+10.30.0.0/24 dev bond0.300  proto kernel  scope link  src 10.30.0.1 
+192.0.2.0/24 dev bond0.100  proto kernel  scope link  src 192.0.2.10 
+198.51.100.0/24 dev br0  proto kernel  scope link  src 198.51.100.10 
+$ ip -o -f inet6 route show table main
+2001:db8:64::/64 dev bond0.100  proto kernel  metric 256  pref medium
+fe80::/64 dev bond0  proto kernel  metric 256  pref medium
+fe80::/64 dev bond0.100  proto kernel  metric 256  pref medium
+fe80::/64 dev vlan200  proto kernel  metric 256  pref medium
+fe80::/64 dev bond0.300  proto kernel  metric 256  pref medium
+fe80::/64 dev br0  proto kernel  metric 256  pref medium
+default via 2001:db8:64::1 dev bond0.100  metric 1024  pref medium

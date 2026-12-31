@@ -23,6 +23,8 @@ Ohai.plugin(:Network) do
   provides "counters/network", "counters/network/interfaces"
   provides "ipaddress", "ip6address", "macaddress"
 
+  INTERFACE_FLAGS ||= %w{UP BROADCAST DEBUG LOOPBACK POINTOPOINT NOTRAILERS LOWER_UP NOARP PROMISC ALLMULTI SLAVE MASTER MULTICAST DYNAMIC}.freeze
+
   def linux_encaps_lookup(encap)
     return "Loopback" if encap.eql?("Local Loopback") || encap.eql?("loopback")
     return "PPP" if encap.eql?("Point-to-Point Protocol")
@@ -562,10 +564,9 @@ Ohai.plugin(:Network) do
         iface[cint][:mtu] = $1
       end
 
-      flags = line.scan(/(UP|BROADCAST|DEBUG|LOOPBACK|POINTTOPOINT|NOTRAILERS|LOWER_UP|NOARP|PROMISC|ALLMULTI|SLAVE|MASTER|MULTICAST|DYNAMIC)/)
-      if flags.length > 1
-        iface[cint][:flags] = flags.flatten.uniq
-      end
+      # only what's in <>, as the interface's name can contain a flag's name
+      flags = line[/<([^>]*)>/, 1].to_s.split(",") & INTERFACE_FLAGS
+      iface[cint][:flags] = flags unless flags.empty?
     end
     cint
   end
@@ -899,7 +900,7 @@ Ohai.plugin(:Network) do
         if line =~ /Mask:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/
           iface[cint][:addresses][tmp_addr]["netmask"] = $1
         end
-        flags = line.scan(/(UP|BROADCAST|DEBUG|LOOPBACK|POINTTOPOINT|NOTRAILERS|RUNNING|NOARP|PROMISC|ALLMULTI|SLAVE|MASTER|MULTICAST|DYNAMIC)\s/)
+        flags = line.scan(/(UP|BROADCAST|DEBUG|LOOPBACK|POINTOPOINT|NOTRAILERS|RUNNING|NOARP|PROMISC|ALLMULTI|SLAVE|MASTER|MULTICAST|DYNAMIC)\s/)
         if flags.length > 1
           iface[cint][:flags] = flags.flatten
         end

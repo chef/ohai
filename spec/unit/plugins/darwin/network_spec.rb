@@ -55,6 +55,41 @@ describe Ohai::System, "Darwin Network Plugin" do
               inet6 fd00:6587:52d7:c87:ba8d:12ff:fe3a:32de prefixlen 64
     DARWIN_IFCONFIG
 
+    # recorded on macOS 27.3 without root (hardware addresses replaced)
+    @darwin_redacted_ifconfig = <<~DARWIN_IFCONFIG
+      lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+      \tinet 127.0.0.1 netmask 0xff000000
+      en4: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+      \tether 02:00:00:00:00:00
+      \tmedia: none
+      \tstatus: inactive
+      bridge0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+      \tether 02:00:00:00:00:00
+      en0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+      \tether 02:00:00:00:00:00
+      \tinet 10.20.10.144 netmask 0xffffff00 broadcast 10.20.10.255
+      awdl0: flags=8863<UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+      \tether 02:00:00:00:00:00
+    DARWIN_IFCONFIG
+
+    @darwin_hardware_ports = <<~HARDWARE_PORTS
+
+      Hardware Port: Ethernet Adapter (en4)
+      Device: en4
+      Ethernet Address: 2a:d6:ce:00:00:04
+
+      Hardware Port: Thunderbolt Bridge
+      Device: bridge0
+      Ethernet Address: 02:00:00:00:00:00
+
+      Hardware Port: Wi-Fi
+      Device: en0
+      Ethernet Address: 84:2f:57:00:00:01
+
+      VLAN Configurations
+      ===================
+    HARDWARE_PORTS
+
     @darwin_arp = <<~DARWIN_ARP
       ? (10.20.10.1) at 0:4:ed:de:41:bf on en1 ifscope [ethernet]
       ? (10.20.10.2) at 0:1e:c9:55:7e:ee on en1 ifscope [ethernet]
@@ -514,6 +549,57 @@ describe Ohai::System, "Darwin Network Plugin" do
     it "detects the mac addresses of the ethernet interface" do
       expect(@plugin["network"]["interfaces"]["en1"]["addresses"].keys).to include("b8:8d:12:3a:32:de")
       expect(@plugin["network"]["interfaces"]["en1"]["addresses"]["b8:8d:12:3a:32:de"]["family"]).to eq("lladdr")
+    end
+
+    it "does not run networksetup when ifconfig shows the MAC addresses" do
+      expect(@plugin).not_to have_received(:shell_out).with(/networksetup/)
+    end
+
+    context "when macOS 27 redacts the MAC addresses" do
+      let(:interfaces) { @plugin["network"]["interfaces"] }
+
+      def lladdrs(interface)
+        interfaces[interface]["addresses"].select { |_, data| data["family"] == "lladdr" }.keys
+      end
+
+      before do
+        allow(@plugin).to receive(:shell_out).with("ifconfig -a").and_return(mock_shell_out(0, @darwin_redacted_ifconfig, ""))
+        allow(@plugin).to receive(:shell_out).with("networksetup -listallhardwareports").and_return(mock_shell_out(0, @darwin_hardware_ports, ""))
+      end
+
+      it "reports the MAC addresses of the hardware ports" do
+        @plugin.run
+        expect(lladdrs("en0")).to eq(["84:2f:57:00:00:01"])
+        expect(lladdrs("en4")).to eq(["2a:d6:ce:00:00:04"])
+      end
+
+      it "reports no MAC address where networksetup has none or the placeholder" do
+        @plugin.run
+        expect(lladdrs("awdl0")).to eq([])
+        expect(lladdrs("bridge0")).to eq([])
+      end
+
+      it "never reports the placeholder, even when networksetup fails" do
+        allow(@plugin).to receive(:shell_out).with("networksetup -listallhardwareports").and_raise(Ohai::Exceptions::Exec)
+        @plugin.run
+        expect(interfaces.values.flat_map { |i| i["addresses"].keys }).not_to include("02:00:00:00:00:00")
+      end
+
+      it "keeps the other addresses and the encapsulation" do
+        @plugin.run
+        expect(interfaces["en0"]["addresses"]).to have_key("10.20.10.144")
+        expect(interfaces["awdl0"]["encapsulation"]).to eq("Ethernet")
+      end
+
+      it "sets macaddress to the default interface's real MAC address" do
+        allow(@plugin).to receive(:shell_out).with("route -n get default").and_return(mock_shell_out(0, "    gateway: 10.20.10.1\n  interface: en0\n", ""))
+        @plugin.run
+        addresses = get_plugin("network")
+        addresses[:network] = @plugin[:network]
+        addresses.run
+        expect(addresses[:ipaddress]).to eq("10.20.10.144")
+        expect(addresses[:macaddress]).to eq("84:2f:57:00:00:01")
+      end
     end
 
     it "detects the encapsulation type of the ethernet interface" do

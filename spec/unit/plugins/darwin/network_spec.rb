@@ -595,6 +595,33 @@ describe Ohai::System, "Darwin Network Plugin" do
       expect(@plugin["counters"]["network"]["interfaces"]["en1"]["rx"]["drop"]).to eq(0)
     end
 
+    context "when netstat reports dropped packets" do
+      # recorded on macOS 27.3 (MAC address replaced)
+      let(:netstat) do
+        <<~NETSTAT
+          Name       Mtu   Network       Address            Ipkts Ierrs     Ibytes    Opkts Oerrs     Obytes  Coll Drop
+          en1        1500  <Link#14>   b8:8d:12:3a:32:de 12846238     0 12169663990  7177656     0 2348633579     0  15
+          en1        1500  10.20.10/24   10.20.10.144    12846238     - 12169663990  7177656     - 2348633579     -   -
+        NETSTAT
+      end
+      let(:counters) { @plugin["counters"]["network"]["interfaces"]["en1"] }
+
+      before do
+        allow(@plugin).to receive(:shell_out).with("netstat -i -d -l -b -n").and_return(mock_shell_out(0, netstat, ""))
+        @plugin.run
+      end
+
+      it "reports them as transmit drops" do
+        expect(counters["tx"]["drop"]).to eq("15")
+        expect(counters["rx"]["drop"]).to eq(0)
+      end
+
+      it "keeps the other counters in their own columns" do
+        expect(counters["rx"]).to include("packets" => "12846238", "errors" => "0", "bytes" => "12169663990")
+        expect(counters["tx"]).to include("packets" => "7177656", "errors" => "0", "bytes" => "2348633579", "collisions" => "0")
+      end
+    end
+
     it "detects the loopback counters" do
       expect(@plugin["counters"]["network"]["interfaces"]["lo0"]["tx"]["bytes"]).to eq("25774844")
       expect(@plugin["counters"]["network"]["interfaces"]["lo0"]["tx"]["packets"]).to eq("174982")

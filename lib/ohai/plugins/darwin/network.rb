@@ -205,9 +205,14 @@ Ohai.plugin(:Network) do
         ifname = locate_interface(iface, $1, $2)
         next if iface[ifname].nil? # this shouldn't happen, but just in case
 
+        # Drop, the last column, counts the send queue's drops (ifm_snd_drops
+        # in Apple's netstat). It follows the Coll column matched last above.
+        tx_drops = $~.post_match.strip
+        tx_drops = 0 if tx_drops.empty?
+
         net_counters[ifname] ||= Mash.new
         net_counters[ifname] = { rx: { bytes: $5, packets: $3, errors: $4, drop: 0, overrun: 0, frame: 0, compressed: 0, multicast: 0 },
-                                 tx: { bytes: $8, packets: $6, errors: $7, drop: 0, overrun: 0, collisions: $9, carrier: 0, compressed: 0 },
+                                 tx: { bytes: $8, packets: $6, errors: $7, drop: tx_drops, overrun: 0, collisions: $9, carrier: 0, compressed: 0 },
         }
       end
     end

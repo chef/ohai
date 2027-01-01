@@ -63,7 +63,7 @@ Ohai.plugin(:Virtualization) do
       virtualization[:systems][:vbox] = "host"
     end
 
-    if hardware[:boot_rom_version].match?(/VirtualBox/i)
+    if hardware[:boot_rom_version]&.match?(/VirtualBox/i)
       virtualization[:system] = "vbox"
       virtualization[:role] = "guest"
       virtualization[:systems][:vbox] = "guest"
@@ -75,7 +75,7 @@ Ohai.plugin(:Virtualization) do
       virtualization[:systems][:vmware] = "host"
     end
 
-    if hardware[:boot_rom_version].match?(/VMW/i)
+    if hardware[:boot_rom_version]&.match?(/VMW/i)
       virtualization[:system] = "vmware"
       virtualization[:role] = "guest"
       virtualization[:systems][:vmware] = "guest"
@@ -91,15 +91,16 @@ Ohai.plugin(:Virtualization) do
       virtualization[:systems][:parallels] = "host"
     end
 
-    if hardware["machine_model"].include? "VirtualMac"
+    if hardware["machine_model"]&.include?("VirtualMac")
       virtualization[:system] = "apple"
       virtualization[:role] = "guest"
       virtualization[:systems][:apple] = "guest"
     end
 
     # kern.hv_vmm_present is 1 under any hypervisor, so it only names the
-    # guest when none of the checks above identified it
-    if virtualization[:role] != "guest" && sysctl_exists? &&
+    # guest when none of the checks above identified it. Without a boot ROM
+    # version they couldn't rule out VirtualBox or VMware.
+    if virtualization[:role] != "guest" && hardware[:boot_rom_version] && sysctl_exists? &&
         shell_out("sysctl -in kern.hv_vmm_present").stdout.strip.to_i == 1
       virtualization[:system] = "qemu"
       virtualization[:role] = "guest"

@@ -230,4 +230,30 @@ describe Ohai::System, "Darwin virtualization platform" do
       expect(plugin[:virtualization][:systems][:apple]).to eq("guest")
     end
   end
+
+  describe "when the hardware plugin has no system_profiler data" do
+    before do
+      plugin[:hardware] = Mash.new
+      allow(plugin).to receive(:sysctl_exists?).and_return(true)
+      allow(plugin).to receive(:shell_out).with("sysctl -in kern.hv_vmm_present").and_return(mock_shell_out(0, "1", ""))
+    end
+
+    it "still detects hosts" do
+      allow(plugin).to receive(:fusion_exists?).and_return(true)
+      plugin.run
+      expect(plugin[:virtualization][:systems]).to eq("vmware" => "host")
+    end
+
+    it "still detects an Apple Virtualization guest from its model" do
+      plugin[:hardware][:machine_model] = "VirtualMac2,1"
+      plugin.run
+      expect(plugin[:virtualization][:system]).to eq("apple")
+      expect(plugin[:virtualization][:role]).to eq("guest")
+    end
+
+    it "does not name an unidentified guest qemu" do
+      plugin.run
+      expect(plugin[:virtualization]).to eq("systems" => {})
+    end
+  end
 end

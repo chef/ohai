@@ -234,6 +234,10 @@ Ohai.plugin(:Packages) do
     require "plist"
     sp_std = shell_out("system_profiler SPApplicationsDataType -xml")
     results = Plist.parse_xml(sp_std.stdout)
+    if results.nil? || results.empty?
+      logger.warn("Plugin Packages: system_profiler returned no application data. Skipping applications")
+      return
+    end
     sw_array = results[0]["_items"]
     sw_array.each do |pkg|
       packages[pkg["_name"]] = {
